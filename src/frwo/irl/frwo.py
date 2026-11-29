@@ -28,6 +28,7 @@ def compute_optimal_policy(
     gamma=1e-9,
     true_reward_rounding=False,
     unseen_state_fallback="none",
+    min_category_freq=0,
 ):
     """
     Learns the optimal policies from the provided reward weights.
@@ -66,6 +67,11 @@ def compute_optimal_policy(
     unseen_state_fallback : str, default "none"
         How the policy chooses the action of a row whose state isn't one of
         the MDP's (see `frwo.rl.state_lookup.UNSEEN_STATE_FALLBACKS`).
+    min_category_freq : float, default 0
+        How many of a `z` group's training rows a category of a categorical
+        state column needs to keep its own states in that group, as a
+        percentage of all the training rows; rarer ones are merged (see
+        `frwo.rl.rare_categories`). 0 merges nothing.
 
     Returns
     -------
@@ -77,6 +83,7 @@ def compute_optimal_policy(
         gamma=gamma,
         obj_set=obj_set,
         x_cols=x_cols,
+        min_category_freq=min_category_freq,
     )
 
     # Construct the mdp, including optimization problems
@@ -91,7 +98,7 @@ def compute_optimal_policy(
     )
 
 
-def fit_state_mdp(clf_df, x_cols, obj_set, gamma=1e-9):
+def fit_state_mdp(clf_df, x_cols, obj_set, gamma=1e-9, min_category_freq=0):
     """
     Fits the part of the MDP `compute_optimal_policy()` builds that doesn't
     depend on the reward weights, so that the optimal policies of many reward
@@ -111,6 +118,7 @@ def fit_state_mdp(clf_df, x_cols, obj_set, gamma=1e-9):
         gamma=gamma,
         obj_set=copy.deepcopy(obj_set),
         x_cols=x_cols,
+        min_category_freq=min_category_freq,
     )
     state_mdp.fit_states(clf_df=clf_df)
     state_mdp.obj_set.fit_objectives(state_mdp.ldf_)
@@ -249,6 +257,9 @@ class OptClfMDPPolicyExpert:
         clf_df = pd.DataFrame(X_train).copy()
         clf_df["y"] = y_train
 
+        # FRWO_MIN_CATEGORY_FREQ is Fairness Reward Weight Optimization's own
+        # setting: the expert merges no rare categories, so its demonstrations
+        # are the same whatever it is.
         return compute_optimal_policy(
             clf_df=clf_df,
             x_cols=x_cols,

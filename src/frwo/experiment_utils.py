@@ -3044,8 +3044,16 @@ def _compute_errors_and_metrics(
 # subdominance the `opt_debias` weight search minimizes -- the counterpart of
 # the Superhuman Fairness baselines' SH_*LAMDA. It does not change the
 # subdominance reported as a result, which always uses `SH_DEFAULT_LAMDA`.
+#
+# FRWO_MIN_CATEGORY_FREQ is how many of a protected group's training rows a
+# category of a categorical state column needs to keep its own states in that
+# group, as a percentage of all the training rows, in the MDPs of the policies
+# Fairness Reward Weight Optimization learns; rarer categories are merged (see
+# `frwo.rl.rare_categories`). 0 merges nothing. The expert's MDP is never
+# merged.
 FRWO_DEFAULTS = {
     "OPT_DEBIAS_LAMDA": SH_DEFAULT_LAMDA,
+    "FRWO_MIN_CATEGORY_FREQ": 0,
 }
 
 
@@ -3057,6 +3065,11 @@ def _frwo_setting(exp_info, key):
 def opt_debias_lamda(exp_info):
     """The `alpha` regularization of the `opt_debias` objective."""
     return _frwo_setting(exp_info, "OPT_DEBIAS_LAMDA")
+
+
+def frwo_min_category_freq(exp_info):
+    """The rare category merging of the MDPs of the policies FRWO learns."""
+    return _frwo_setting(exp_info, "FRWO_MIN_CATEGORY_FREQ")
 
 
 def opt_debias_training_adjust(exp_info, kind):
@@ -3544,7 +3557,12 @@ def prepare_subdominance_of_weights(
     -------
     prepared : PreparedSubdominanceOfWeights
     """
-    state_mdp = fit_state_mdp(clf_df=demo_df, x_cols=x_cols, obj_set=feat_obj_set)
+    state_mdp = fit_state_mdp(
+        clf_df=demo_df,
+        x_cols=x_cols,
+        obj_set=feat_obj_set,
+        min_category_freq=frwo_min_category_freq(exp_info),
+    )
     demo_states = None
     if not can_observe_y:
         # The state of each row depends only on the MDP, not on which policy
@@ -4748,6 +4766,7 @@ def _run_frwo_trials(
                 method=exp_info["METHOD"],
                 true_reward_rounding=exp_info["TRUE_REWARD_ROUNDING"],
                 unseen_state_fallback=exp_info["UNSEEN_STATE_FALLBACK"],
+                min_category_freq=frwo_min_category_freq(exp_info),
             )
 
             ##

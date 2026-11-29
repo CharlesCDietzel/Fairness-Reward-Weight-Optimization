@@ -43,6 +43,14 @@ parameters:
       - optuna/SMAC
       - optuna/TPE
       - pybobyqa/Multi-Start BOBYQA
+  # How many of a protected group's training rows a category of a
+  # categorical state column needs to keep its own states in that group, as a
+  # percentage of all the training rows; rarer ones are merged (0: none). See
+  # configs/base.yaml. In tests, 1000 rows (about 4% on ACSIncome MA and
+  # Adult, 10% on COMPAS, 13% on ACSIncome MS) did best on MA and Adult, and
+  # 2500 (about 10% there) was worse; COMPAS and MS barely changed.
+  FRWO_MIN_CATEGORY_FREQ:
+    values: [0, 1, 2, 4, 7, 12]
   # The `alpha` regularization of the subdominance `opt_debias` minimizes.
   # The default is 0.001; the range matches the Superhuman Fairness sweeps'
   # SH_*LAMDA.

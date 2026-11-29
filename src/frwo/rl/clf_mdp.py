@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import csc_array, csr_array
 
+from frwo.rl.rare_categories import RareCategoryMerger, check_min_category_freq
 from frwo.rl.state_lookup import StateIndex
 
 # from line_profiler import LineProfiler
@@ -32,6 +33,11 @@ class ClassificationMDP:
         The objective set.
     x_cols : list<str>
         The columns that are used in the state (along with `z` and `y`).
+    min_category_freq : float, default 0
+        If positive, a categorical state column's categories whose training
+        rows in a `z` group number under this percentage of all the training
+        rows are merged into one, for that group, before the states are built
+        (see `frwo.rl.rare_categories`). 0 merges nothing.
 
     Attributes
     ----------
@@ -52,6 +58,9 @@ class ClassificationMDP:
         Number of states.
     reduced_state_df_ : pandas.DataFrame
         Index is state index, columns are features and mu0.
+    category_merger_ : frwo.rl.rare_categories.RareCategoryMerger or None
+        The rare category merger fit to the training data, which every row is
+        merged with before it is looked up. None if `min_category_freq` is 0.
     state_index_ : frwo.rl.state_lookup.StateIndex
         How rows are looked up among the states (by their x_cols and z), and
         the fallbacks for rows in unseen states.
@@ -78,10 +87,13 @@ class ClassificationMDP:
         The reward weights `opt_problems_` were built for.
     """
 
-    def __init__(self, gamma, obj_set, x_cols):
+    def __init__(self, gamma, obj_set, x_cols, min_category_freq=0):
+        check_min_category_freq(min_category_freq)
         self.gamma = gamma
         self.obj_set = obj_set
         self.x_cols = x_cols
+        self.min_category_freq = min_category_freq
+        self.category_merger_ = None
         self.reduced_state_df_ = None
         self.state_index_ = None
         self.n_states_ = None
@@ -112,6 +124,7 @@ class ClassificationMDP:
         b_eq_
         A_eq_
         reduced_lp_
+        category_merger_
         reduced_state_df_
         state_index_
         n_states_
@@ -141,6 +154,7 @@ class ClassificationMDP:
         b_eq_
         A_eq_
         reduced_lp_
+        category_merger_
         reduced_state_df_
         state_index_
         n_states_
@@ -150,6 +164,13 @@ class ClassificationMDP:
         -------
         None
         """
+        self.category_merger_ = None
+        if self.min_category_freq:
+            self.category_merger_ = RareCategoryMerger(self.min_category_freq).fit(
+                clf_df, self.x_cols
+            )
+            clf_df = self.category_merger_.transform(clf_df)
+
         # Generate the reduced_state_df_: one row per state, with its count.
         self.reduced_state_df_ = (
             clf_df.groupby(self.x_cols + ["z", "y"])
@@ -223,6 +244,7 @@ class ClassificationMDP:
             x_cols=self.x_cols,
             state_df=self.reduced_state_df_,
             state_counts=state_counts,
+            category_merger=self.category_merger_,
         )
 
         return None

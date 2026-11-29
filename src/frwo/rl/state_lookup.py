@@ -5,7 +5,9 @@ whose state the MDP was never fit to: an "unseen" state.
 
 A row is looked up by its "unit": its `x_cols` and `z` values. Every state
 with the same `x_cols` and `z` takes the same action whatever its `y` (see
-`ClassificationMDP`), so a row's `y` is not needed to find its action.
+`ClassificationMDP`), so a row's `y` is not needed to find its action. If the
+MDP merged its rare categories (see `frwo.rl.rare_categories`), every row is
+merged the same way before it is looked up.
 
 A row whose unit the MDP has no state of takes the action of its "unseen
 state fallback" (see `UNSEEN_STATE_FALLBACKS`). The "nearest" fallback
@@ -66,6 +68,9 @@ class StateIndex:
         and `z` values.
     state_counts : numpy.array<int>, len(n_states)
         The number of training rows of each state.
+    category_merger : frwo.rl.rare_categories.RareCategoryMerger, optional
+        The fitted merger of the MDP's rare categories, applied to every row
+        looked up. None if the MDP merged none.
 
     Attributes
     ----------
@@ -83,9 +88,10 @@ class StateIndex:
         values (see `encode()`).
     """
 
-    def __init__(self, x_cols, state_df, state_counts):
+    def __init__(self, x_cols, state_df, state_counts, category_merger=None):
         self.x_cols = list(x_cols)
         self.key_cols = self.x_cols + ["z"]
+        self.category_merger = category_merger
 
         # Keys are built column-wise, like the MDP's own state keys, so that
         # they hash and compare equal to the keys of the rows looked up.
@@ -152,7 +158,8 @@ class StateIndex:
         Parameters
         ----------
         df : pandas.DataFrame
-            The rows, with every column of `key_cols`.
+            The rows, with every column of `key_cols`, as they are in the
+            data (before any merging of rare categories).
         fallback : str
             The unseen state fallback (see `UNSEEN_STATE_FALLBACKS`).
 
@@ -161,6 +168,8 @@ class StateIndex:
         lookup : StateLookup
         """
         check_unseen_state_fallback(fallback)
+        if self.category_merger is not None:
+            df = self.category_merger.transform(df)
         keys = zip(*(df[col].tolist() for col in self.key_cols))
         units = np.fromiter(
             (self._unit_lookup.get(key, -1) for key in keys),

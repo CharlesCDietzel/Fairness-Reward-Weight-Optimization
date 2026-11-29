@@ -157,6 +157,21 @@ common:
   # (val and test subdominance), with no detectable difference on COMPAS and
   # ACSIncome MS.
   UNSEEN_STATE_FALLBACK: nearest
+  # Merging of rare categories in the MDPs of the policies Fairness Reward
+  # Weight Optimization learns. A policy takes one action per combination of
+  # the state columns and z, so a category that only a few training rows of a
+  # protected group (z) have splits that group into combinations too small
+  # for a decision that holds up on new data. In each categorical state
+  # column, a category whose training rows in a z group number under this
+  # percentage (0-100) of all the training rows is merged, for that group,
+  # into one shared "<other>" category, and so is a category the group's
+  # training rows don't have at all. Every group needs the same number of
+  # rows, a percentage of all the training rows so that it scales with the
+  # training set. Boolean and numeric state columns are never merged. 0 merges
+  # nothing. Tuned per dataset by the Fairness Reward Weight Optimization
+  # sweep. The expert's MDP (OptClfMDPPol) is never merged, so it doesn't
+  # change the demonstrations. See src/frwo/rl/rare_categories.py.
+  FRWO_MIN_CATEGORY_FREQ: 0
   # The regularization `lamda` of the `alpha` scaling of the subdominance the
   # `opt_debias` weight search minimizes: the counterpart of the Superhuman
   # Fairness baselines' SH_*LAMDA. It does not change the subdominance
