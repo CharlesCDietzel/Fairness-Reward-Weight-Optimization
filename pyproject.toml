@@ -46,6 +46,7 @@ frwo-resume = "frwo.FRWO_Experiments:resume_main"
 frwo-tune = "frwo.sweep:tune_main"
 frwo-tune-pause = "frwo.sweep:tune_pause_main"
 frwo-tune-resume = "frwo.sweep:tune_resume_main"
+frwo-select-expert = "frwo.expert_selection:select_main"
 
 [tool.black]
 # `src/frwo/sh/fair_logloss.py` is a verbatim vendored copy of the

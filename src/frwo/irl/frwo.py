@@ -231,7 +231,9 @@ class OptClfMDPPolicyExpert:
         """
         Computes the optimal classifier policy for `(X_train, y_train)`,
         using the expert's reward weights or, if it has none, equal positive
-        weights (summing to 1) across every objective in `obj_set`.
+        weights (summing to 1) across every objective in `obj_set`. Its MDP's
+        rare categories are merged by `exp_info["EXPERT_MIN_CATEGORY_FREQ"]`,
+        a percentage of the rows of `X_train` (see `frwo.rl.rare_categories`).
 
         Returns
         -------
@@ -257,9 +259,10 @@ class OptClfMDPPolicyExpert:
         clf_df = pd.DataFrame(X_train).copy()
         clf_df["y"] = y_train
 
-        # FRWO_MIN_CATEGORY_FREQ is Fairness Reward Weight Optimization's own
-        # setting: the expert merges no rare categories, so its demonstrations
-        # are the same whatever it is.
+        # The expert's rare category merging is its own setting,
+        # EXPERT_MIN_CATEGORY_FREQ, independent of FRWO_MIN_CATEGORY_FREQ (the
+        # merging of the policies Fairness Reward Weight Optimization learns),
+        # so the demonstrations don't change with what that is tuned to.
         return compute_optimal_policy(
             clf_df=clf_df,
             x_cols=x_cols,
@@ -269,6 +272,7 @@ class OptClfMDPPolicyExpert:
             method=exp_info["METHOD"],
             true_reward_rounding=exp_info["TRUE_REWARD_ROUNDING"],
             unseen_state_fallback=exp_info["UNSEEN_STATE_FALLBACK"],
+            min_category_freq=exp_info["EXPERT_MIN_CATEGORY_FREQ"],
         )
 
 

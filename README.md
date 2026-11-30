@@ -38,6 +38,10 @@ with the W&B server running:
 3. [Run](#3-running-the-final-experiments) the final experiments with
    `uv run frwo`.
 
+If the `OptClfMDPPol` expert's rare category merging is to change, choose it
+[before tuning](#choosing-the-experts-rare-category-merging), since it changes
+what every technique is tuned against.
+
 In order to reproduce the results from the paper, the tuned hyperparameters are already
 set up correctly, so you only need to [run](#3-running-the-final-experiments) the
 experiment code. 
@@ -135,6 +139,50 @@ of its datasets. Tune them first, or run with `--allow-untuned` to use the
 base's defaults instead. It also warns if a dataset's hyperparameters were
 tuned while `main.yaml` (with the base) had different settings for it than it
 has now. That's a sign they should be tuned again.
+
+## Choosing the expert's rare category merging
+
+The `OptClfMDPPol` expert can merge the rare categories of its MDP's
+categorical state columns, as Fairness Reward Weight Optimization's policies
+can, by `EXPERT_MIN_CATEGORY_FREQ` (see `configs/base.yaml`). It is 0, no
+merging, unless a dataset's entry under `datasets` in `configs/base.yaml` sets
+it. It is never tuned: it changes the demonstrations every technique is scored
+against, so no sweep may set it. Instead, choose it once per dataset, before
+tuning:
+
+```sh
+# Every dataset of main.yaml's SELECTED_DATASETS
+uv run frwo-select-expert
+
+# One dataset, with other candidate percentages
+uv run frwo-select-expert --dataset ACSIncome__MA --candidates 2 4 8
+```
+
+For each of 20 trials (`--trials`), it draws the trial's training split as the
+experiments do, and scores each candidate percentage's expert against the
+unmerged expert by sum_abs subdominance, on that split alone: no technique is
+involved, and the validation and test splits are left to the techniques. The
+unmerged expert scores 1.0, and a candidate under 1.0 decides better than it on
+rows the fold it was fit on didn't have. It recommends the candidate with the
+lowest mean among those significantly under 1.0 (one-sided t-test,
+Holm-corrected across the candidates), or else 0.
+
+It prints every candidate's scores, then writes `configs/base.yaml.new`: a copy
+of `configs/base.yaml` with each dataset's recommended value set in its entry
+under `datasets`, under a comment recording the evidence for it. Every other
+line, comments included, is unchanged. Compare the two files, and if you're
+happy with the new values, replace the old file with the new one:
+
+```sh
+diff configs/base.yaml configs/base.yaml.new
+mv configs/base.yaml.new configs/base.yaml
+```
+
+Changing a dataset's value changes its demonstrations, so every technique has
+to be tuned on it again. Git ignores `configs/base.yaml.new`. It is overwritten
+every time `frwo-select-expert` finishes, and is always built from the current
+`configs/base.yaml`, so choose for all the datasets you want in one run, or
+keep each result before starting the next.
 
 ## 1. Tuning hyperparameters
 

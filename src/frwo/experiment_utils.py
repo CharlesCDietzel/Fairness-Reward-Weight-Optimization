@@ -2226,9 +2226,42 @@ def load_dataset(exp_info):
     )
 
 
+def load_experiment_dataset(exp_info):
+    """
+    The experiment's dataset as every experiment runs on it: `load_dataset()`'s,
+    with every 'categoric' feature stored as strings, and only the columns a
+    trial uses -- the input columns, and the hidden ones too if
+    USE_HIDDEN_FEATURES_SOURCE.
+
+    The categorical state columns of an MDP are recognized by their string
+    values (see `frwo.rl.rare_categories`), whatever type the dataset stores
+    them as (e.g. floats, or pandas categories).
+
+    Returns
+    -------
+    X, y, feature_types
+        As `generate_dataset()` returns them, with `X` prepared as above.
+    """
+    X, y, feature_types = load_dataset(exp_info)
+    X = X.copy()
+    for f in feature_types["categoric"]:
+        # .map(str) (rather than .astype(str)) matches Pandas < 3 behavior: it
+        # naively stringifies every value, including missing ones (NaN ->
+        # "nan"). Pandas >= 3's .astype(str) is NA-aware and leaves missing
+        # values as missing instead. .astype(object) then keeps the legacy
+        # object dtype instead of the new strict "str" dtype, which rejects
+        # assigning non-string sentinel values used elsewhere in the pipeline
+        # (e.g. state reduction).
+        X[f] = X[f].map(str).astype(object)
+    columns = input_columns(feature_types)
+    if exp_info["USE_HIDDEN_FEATURES_SOURCE"]:
+        columns += feature_types["hidden"]
+    return X[columns], y, feature_types
+
+
 def _load_or_generate_dataset(exp_info, X, y, feature_types):
     if X is None or y is None or feature_types is None:
-        return load_dataset(exp_info)
+        return load_experiment_dataset(exp_info)
     return X, y, feature_types
 
 
@@ -2756,6 +2789,66 @@ def _draw_data_split(exp_info, X, y, datasets, trial_i):
     )
 
 
+def bias_and_split_dataset(exp_info, X, y, feature_types, bias_type_list, trial_i=0):
+    """Bias the dataset once per bias type, and draw the train/validation/test
+    split every bias type of the trial shares.
+
+    A dataset bias type is applied to the dataset -- its `y` values, or for
+    `dataset_noise_bias` optionally its protected attribute `z` -- before the
+    data is split; `()` and the demo bias types leave it untouched. Every
+    dataset is split along the same randomized indices, so the bias types
+    differ from each other only by their bias and their results stay
+    comparable. Those indices are chosen by `_draw_data_split()`: the test
+    split is the same in every trial, and the training and validation splits
+    are chosen for how evenly every dataset is distributed across all three.
+
+    Returns
+    -------
+    biased_datasets : list<tuple>
+        The `(X, y)` dataset of each bias type, in the order of
+        `bias_type_list`.
+    split_idxs : tuple<numpy.ndarray>
+        The `(train_idxs, val_idxs, test_idxs)` row indices every dataset is
+        split along.
+    """
+    # One biased copy of the dataset per dataset bias type. `()` and the demo
+    # bias types leave it untouched.
+    logging.info("Applying each dataset bias type to the dataset...")
+    biased_datasets = []
+    for bias_type in bias_type_list:
+        with _bias_type_random_state(exp_info, bias_type, trial_i, "dataset"):
+            biased_datasets.append(
+                _bias_dataset(exp_info, X, y, feature_types, bias_type)
+            )
+
+    # One randomized split, shared by every bias type: the biased datasets
+    # differ from each other only by their bias, so splitting them all along
+    # the same indices keeps their results comparable. Its test split is the
+    # dataset's fixed one, held out of every trial; its training and
+    # validation splits are chosen for how evenly the three split the unbiased
+    # dataset and every dataset bias type's biased copy. The demo bias types'
+    # datasets are the unbiased one.
+    #
+    # DATA_SPLIT_FRACTIONS sets the (train, val, test) fractions,
+    # DATA_SPLIT_STRATIFY what the test split and each trial's
+    # train/validation split are stratified by, and DATA_SPLIT_MAX_TRIES and
+    # DATA_SPLIT_MAX_IMBALANCE how hard _draw_data_split() looks for even
+    # ones.
+    logging.info("Drawing the train/validation/test split...")
+    split_idxs, _ = _draw_data_split(
+        exp_info,
+        X,
+        y,
+        [
+            dataset
+            for bias_type, dataset in zip(bias_type_list, biased_datasets)
+            if bias_type_kind(bias_type) != "demo"
+        ],
+        trial_i,
+    )
+    return biased_datasets, split_idxs
+
+
 def _split_dataset_and_generate_expert_demos(
     exp_info,
     expert_algo_lookup,
@@ -2784,11 +2877,7 @@ def _split_dataset_and_generate_expert_demos(
     groups' losses and every metric computed against them are those of the
     biased demonstrations.
 
-    Every dataset is split along the same randomized indices, so the bias
-    types differ from each other only by their bias and their results stay
-    comparable. Those indices are chosen by `_draw_data_split()`: the test
-    split is the same in every trial, and the training and validation splits
-    are chosen for how evenly every dataset is distributed across all three.
+    The datasets are biased and split by `bias_and_split_dataset()`.
 
     Returns
     -------
@@ -2798,40 +2887,8 @@ def _split_dataset_and_generate_expert_demos(
         `bias_type_list` starts with `()`, the first entry always holds the
         unbiased dataset and its demonstrations.
     """
-    # One biased copy of the dataset per dataset bias type. `()` and the demo
-    # bias types leave it untouched.
-    logging.info("Applying each dataset bias type to the dataset...")
-    biased_datasets = []
-    for bias_type in bias_type_list:
-        with _bias_type_random_state(exp_info, bias_type, trial_i, "dataset"):
-            biased_datasets.append(
-                _bias_dataset(exp_info, X, y, feature_types, bias_type)
-            )
-
-    # One randomized split, shared by every bias type: the biased datasets
-    # differ from each other only by their bias, so splitting them all along
-    # the same indices keeps their results comparable. Its test split is the
-    # dataset's fixed one, held out of every trial; its training and
-    # validation splits are chosen for how evenly the three split the unbiased
-    # dataset and every dataset bias type's biased copy. The demo bias types'
-    # datasets are the unbiased one.
-    #
-    # DATA_SPLIT_FRACTIONS sets the (train, val, test) fractions,
-    # DATA_SPLIT_STRATIFY what the test split and each trial's
-    # train/validation split are stratified by, and DATA_SPLIT_MAX_TRIES and
-    # DATA_SPLIT_MAX_IMBALANCE how hard _draw_data_split() looks for even
-    # ones.
-    logging.info("Drawing the train/validation/test split...")
-    (train_idxs, val_idxs, test_idxs), _ = _draw_data_split(
-        exp_info,
-        X,
-        y,
-        [
-            dataset
-            for bias_type, dataset in zip(bias_type_list, biased_datasets)
-            if bias_type_kind(bias_type) != "demo"
-        ],
-        trial_i,
+    biased_datasets, (train_idxs, val_idxs, test_idxs) = bias_and_split_dataset(
+        exp_info, X, y, feature_types, bias_type_list, trial_i
     )
 
     # The demo bias types reuse the unbiased run's demonstrations, so it must
@@ -3049,8 +3106,8 @@ def _compute_errors_and_metrics(
 # category of a categorical state column needs to keep its own states in that
 # group, as a percentage of all the training rows, in the MDPs of the policies
 # Fairness Reward Weight Optimization learns; rarer categories are merged (see
-# `frwo.rl.rare_categories`). 0 merges nothing. The expert's MDP is never
-# merged.
+# `frwo.rl.rare_categories`). 0 merges nothing. The expert's MDP is merged by
+# EXPERT_MIN_CATEGORY_FREQ instead, independently.
 FRWO_DEFAULTS = {
     "OPT_DEBIAS_LAMDA": SH_DEFAULT_LAMDA,
     "FRWO_MIN_CATEGORY_FREQ": 0,
@@ -4436,6 +4493,23 @@ def _run_baseline_trial(
             _report_run_failure(run, algorithm, error)
 
 
+def trial_bias_type_list(exp_info):
+    """
+    The bias types of every trial of the experiment, in the order they run:
+    `()`, the unbiased dataset, then DATASET_BIAS_TYPE_LIST, then
+    DEMO_BIAS_TYPE_LIST (see `run_experiment_trial()`).
+
+    Raises
+    ------
+    ValueError
+        If the bias type lists are invalid (see `validate_bias_types()`).
+    """
+    dataset_bias_type_list = tuple(exp_info["DATASET_BIAS_TYPE_LIST"])
+    demo_bias_type_list = tuple(exp_info.get("DEMO_BIAS_TYPE_LIST", ()))
+    validate_bias_types(dataset_bias_type_list, demo_bias_type_list)
+    return ((),) + dataset_bias_type_list + demo_bias_type_list
+
+
 def run_experiment_trial(
     exp_info,
     X=None,
@@ -4514,17 +4588,15 @@ def run_experiment_trial(
         session_id = new_session_id()
 
     # The unbiased dataset every bias type is derived from always gets its own
-    # set of runs, so `()` is prepended here and neither DATASET_BIAS_TYPE_LIST
-    # nor DEMO_BIAS_TYPE_LIST is expected to contain it itself. Prepending it
+    # set of runs, so `trial_bias_type_list()` prepends `()`, and neither
+    # DATASET_BIAS_TYPE_LIST nor DEMO_BIAS_TYPE_LIST is expected to contain it
+    # itself. Prepending it
     # also puts the unbiased runs first, ahead of every listed bias type, and
     # makes the first entry of `demos_by_bias_type` the unbiased one. Each
     # listed bias type is run on its own, never combined with another.
-    dataset_bias_type_list = tuple(exp_info["DATASET_BIAS_TYPE_LIST"])
-    demo_bias_type_list = tuple(exp_info.get("DEMO_BIAS_TYPE_LIST", ()))
-    validate_bias_types(dataset_bias_type_list, demo_bias_type_list)
+    bias_type_list = trial_bias_type_list(exp_info)
     validate_training_adjusts(exp_info)
     n_restarts(exp_info)  # fails now, rather than in the first run, if invalid
-    bias_type_list = ((),) + dataset_bias_type_list + demo_bias_type_list
     weight_adjust_list = ((),)
     if exp_info["RUN_OPT_DEBIAS"]:
         weight_adjust_list += tuple(exp_info["WEIGHT_ADJUST_LIST"])

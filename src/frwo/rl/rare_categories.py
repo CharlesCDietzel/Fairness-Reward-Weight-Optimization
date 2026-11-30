@@ -23,8 +23,9 @@ the training rows, rather than a fixed count, so that it scales with the size
 of the training set.
 
 The categorical state columns are those holding strings (object or string
-dtype), which is how every 'categoric' feature is stored (see
-FRWO_Experiments.py). Boolean and numeric columns are left as they are.
+dtype), which is how every experiment stores every 'categoric' feature (see
+`frwo.experiment_utils.load_experiment_dataset()`). Boolean and numeric
+columns are left as they are.
 """
 
 import logging

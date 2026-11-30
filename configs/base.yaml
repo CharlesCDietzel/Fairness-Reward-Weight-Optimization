@@ -169,9 +169,22 @@ common:
   # rows, a percentage of all the training rows so that it scales with the
   # training set. Boolean and numeric state columns are never merged. 0 merges
   # nothing. Tuned per dataset by the Fairness Reward Weight Optimization
-  # sweep. The expert's MDP (OptClfMDPPol) is never merged, so it doesn't
-  # change the demonstrations. See src/frwo/rl/rare_categories.py.
+  # sweep. The expert's MDP (OptClfMDPPol) is merged by
+  # EXPERT_MIN_CATEGORY_FREQ instead, so this doesn't change the
+  # demonstrations. See src/frwo/rl/rare_categories.py.
   FRWO_MIN_CATEGORY_FREQ: 0
+  # The same merging of rare categories in the MDP of the OptClfMDPPol
+  # expert, independent of FRWO_MIN_CATEGORY_FREQ. The expert is fit anew on
+  # each fold it is cross-fit on (see N_EXPERT_DEMOS), so the percentage is
+  # of that fold's training rows. 0 merges nothing. Like METHOD, it is never
+  # tuned: it changes the demonstrations every technique is scored against.
+  # Set it per dataset, in the dataset's entry under `datasets` below, to the
+  # value `uv run frwo-select-expert` recommends, which scores each
+  # candidate's expert against the unmerged one by subdominance, on training
+  # data alone, and writes its recommendations to configs/base.yaml.new for
+  # review (see src/frwo/expert_selection.py). Changing it means tuning every
+  # technique again.
+  EXPERT_MIN_CATEGORY_FREQ: 0
   # The regularization `lamda` of the `alpha` scaling of the subdominance the
   # `opt_debias` weight search minimizes: the counterpart of the Superhuman
   # Fairness baselines' SH_*LAMDA. It does not change the subdominance
@@ -476,7 +489,9 @@ common:
 # One entry per dataset, in the order they run, holding its own settings. The
 # tuned hyperparameters are kept apart, in configs/tuned_hyperparameters.yaml.
 datasets:
-  COMPAS: {}
+  COMPAS:
+    # frwo-select-expert 2026-11-30 (20 trials): none significantly under 1.0
+    EXPERT_MIN_CATEGORY_FREQ: 0
 
   # Boston (DISABLED, SINCE NOT ENOUGH DATA FOR GOOD SUBDOMINANCE CALCS)
   # Boston:
@@ -490,11 +505,17 @@ datasets:
   #   # should be minimal. Therefore, we choose to keep this dataset in.
   #   # Nevermind, taking it out.
 
-  Adult: {}
+  Adult:
+    # frwo-select-expert 2026-11-30 (20 trials): none significantly under 1.0
+    EXPERT_MIN_CATEGORY_FREQ: 0
 
-  ACSIncome__MA: {}
+  ACSIncome__MA:
+    # frwo-select-expert 2026-11-30 (20 trials): sum_abs 0.484, Holm p 2.9e-05
+    EXPERT_MIN_CATEGORY_FREQ: 4
 
-  ACSIncome__MS: {}
+  ACSIncome__MS:
+    # frwo-select-expert 2026-11-30 (20 trials): none significantly under 1.0
+    EXPERT_MIN_CATEGORY_FREQ: 0
 
   ACSIncome__CA: {}
 

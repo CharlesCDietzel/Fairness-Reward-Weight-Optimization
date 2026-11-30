@@ -379,24 +379,9 @@ def run_experiments(
 
                 experiment_rng_state = capture_rng_state()
 
-                source_X, source_y, source_feature_types = load_dataset(exp_info)
-
-                for f in source_feature_types["categoric"]:
-                    # .map(str) (rather than .astype(str)) matches Pandas < 3
-                    # behavior: it naively stringifies every value, including
-                    # missing ones (NaN -> "nan"). Pandas >= 3's .astype(str) is
-                    # NA-aware and leaves missing values as missing instead.
-                    # .astype(object) then keeps the legacy object dtype instead
-                    # of the new strict "str" dtype, which rejects assigning
-                    # non-string sentinel values used elsewhere in the pipeline
-                    # (e.g. state reduction).
-                    source_X[f] = source_X[f].map(str).astype(object)
-
-                source_X_cols = input_columns(source_feature_types)
-
-                if exp_info["USE_HIDDEN_FEATURES_SOURCE"]:
-                    source_X_cols += source_feature_types["hidden"]
-                _source_X = source_X[source_X_cols]
+                _source_X, source_y, source_feature_types = load_experiment_dataset(
+                    exp_info
+                )
 
                 if trial_rng_state is not None:
                     restore_rng_state(trial_rng_state)

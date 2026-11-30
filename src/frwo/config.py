@@ -32,6 +32,7 @@ import hashlib
 import json
 import logging
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -222,11 +223,38 @@ def resolve_config_arg(text):
     return path
 
 
+# The settings that change the OptClfMDPPol expert's demonstrations, which
+# every technique is scored against. No sweep may set them: a sweep that
+# tuned one would score each of its trials against a different expert, and
+# one that fixed one to a value of its own would tune for an expert the
+# experiments don't use.
+EXPERT_SETTING_KEYS = (
+    "METHOD",
+    "TRUE_REWARD_ROUNDING",
+    "UNSEEN_STATE_FALLBACK",
+    "EXPERT_MIN_CATEGORY_FREQ",
+)
+
+
 def load_sweep_configs():
-    """The contents of every sweep config in `SWEEP_CONFIG_DIR`, by the technique it tunes."""
+    """
+    The contents of every sweep config in `SWEEP_CONFIG_DIR`, by the technique it tunes.
+
+    Raises
+    ------
+    ValueError
+        If a sweep sets one of `EXPERT_SETTING_KEYS`.
+    """
     sweep_configs = {}
     for path in sorted(SWEEP_CONFIG_DIR.glob("*.yaml")):
         sweep_config = _read_yaml(path)
+        expert_keys = [k for k in EXPERT_SETTING_KEYS if k in sweep_config["parameters"]]
+        if expert_keys:
+            raise ValueError(
+                f"{path}: sets {expert_keys}, which change the expert's"
+                " demonstrations every technique is scored against, so no sweep"
+                " may set them."
+            )
         algorithm = sweep_config["parameters"]["ALGORITHMS"]["value"][0]
         sweep_configs[algorithm] = sweep_config
     return sweep_configs
@@ -305,6 +333,145 @@ def format_tuned_hyperparameters(tuned):
         width=1000,
     )
     return header + body
+
+
+def with_dataset_setting(text, dataset, key, value, note=None):
+    """
+    The text of a base config file (see `BASE_CONFIG_PATH`), `text`, with
+    `key` set to `value` in `dataset`'s entry under `datasets`, and every other
+    line as it was. Dumping the parsed file would lose its comments, so the
+    entry is edited as text, and the result is checked by parsing it.
+
+    The entry must be a block mapping (the dataset's name on a line of its
+    own, followed by its settings one per line, as `datasets` lays them out)
+    or empty (`NAME: {}`, which becomes a block mapping). An existing `key`
+    line is replaced; otherwise the key is added after the entry's last line.
+
+    Parameters
+    ----------
+    text : str
+        The base config file's text.
+    dataset : str
+        The dataset whose entry to set `key` in.
+    key : str
+        The setting.
+    value : int, float, bool or str
+        Its value, written as JSON (a valid YAML scalar).
+    note : str, optional
+        A comment, without its `#`, for the line above the key, e.g. where the
+        value came from. The comment lines right above the key that begin with
+        the same word are replaced by it, so that setting the key again
+        replaces the note an earlier call wrote rather than adding to it.
+
+    Returns
+    -------
+    text : str
+
+    Raises
+    ------
+    ValueError
+        If the file has no `datasets` section, `dataset` has no entry in it,
+        or the entry is neither a block mapping nor empty.
+    """
+    lines = text.splitlines(keepends=True)
+    section = next(
+        (i for i, line in enumerate(lines) if re.match(r"datasets:\s*(#.*)?$", line)),
+        None,
+    )
+    if section is None:
+        raise ValueError("The base config has no `datasets` section.")
+    # The section ends at the next top-level key.
+    end = next(
+        (i for i in range(section + 1, len(lines)) if re.match(r"[^\s#]", lines[i])),
+        len(lines),
+    )
+
+    def indent(line):
+        return len(line) - len(line.lstrip(" "))
+
+    def is_blank(line):
+        return not line.strip()
+
+    # The entries are the section's least indented keys.
+    entry_indent = min(
+        (
+            indent(lines[i])
+            for i in range(section + 1, end)
+            if not is_blank(lines[i]) and not lines[i].lstrip().startswith("#")
+        ),
+        default=None,
+    )
+    entry_re = re.compile(rf" +{re.escape(dataset)}:(?P<rest>[^\n]*)\n?$")
+    entry = next(
+        (
+            i
+            for i in range(section + 1, end)
+            if indent(lines[i]) == entry_indent and entry_re.match(lines[i])
+        ),
+        None,
+    )
+    if entry is None:
+        raise ValueError(f"The base config's `datasets` has no entry for {dataset}.")
+    rest = re.match(
+        r"\s*(?P<value>[^#]*?)\s*(?P<comment>#.*)?$",
+        entry_re.match(lines[entry]).group("rest"),
+    )
+    if rest.group("value") not in ("", "{}"):
+        raise ValueError(
+            f"The base config's entry for {dataset} is written inline; write it"
+            f" as a block mapping (one setting per line) to set {key} in it."
+        )
+    if rest.group("value") == "{}":
+        comment = f"  {rest.group('comment')}" if rest.group("comment") else ""
+        lines[entry] = f"{' ' * entry_indent}{dataset}:{comment}\n"
+
+    # The entry's own lines: everything indented deeper than it (and blank
+    # lines between them), up to its last non-blank line.
+    body_end = entry + 1
+    while body_end < end and (
+        is_blank(lines[body_end]) or indent(lines[body_end]) > entry_indent
+    ):
+        body_end += 1
+    while body_end > entry + 1 and is_blank(lines[body_end - 1]):
+        body_end -= 1
+    body_indent = next(
+        (indent(lines[i]) for i in range(entry + 1, body_end) if not is_blank(lines[i])),
+        entry_indent + 2,
+    )
+    if not lines[body_end - 1].endswith("\n"):
+        lines[body_end - 1] += "\n"
+
+    pad = " " * body_indent
+    new_lines = ([f"{pad}# {note}\n"] if note else []) + [
+        f"{pad}{key}: {json.dumps(value)}\n"
+    ]
+    key_line = next(
+        (
+            i
+            for i in range(entry + 1, body_end)
+            if indent(lines[i]) == body_indent and lines[i].lstrip().startswith(f"{key}:")
+        ),
+        None,
+    )
+    if key_line is None:
+        lines[body_end:body_end] = new_lines
+    else:
+        first = key_line
+        if note:
+            marker = f"# {note.split()[0]}"
+            while first - 1 > entry and lines[first - 1].strip().startswith(marker):
+                first -= 1
+        lines[first : key_line + 1] = new_lines
+    new_text = "".join(lines)
+
+    expected = yaml.safe_load(text)
+    expected["datasets"][dataset] = (expected["datasets"][dataset] or {}) | {key: value}
+    if yaml.safe_load(new_text) != expected:
+        raise RuntimeError(
+            f"Setting {key} in the base config's entry for {dataset} changed more"
+            " than that setting. This is a bug."
+        )
+    return new_text
 
 
 def tuning_fingerprint(exp_info, tunable=None):
@@ -779,6 +946,7 @@ def build_experiment_plan(config, overrides=None, annotations=None):
             if exp_info["DATASET"] in top_level["SELECTED_DATASETS"]:
                 check_unseen_state_fallback(exp_info["UNSEEN_STATE_FALLBACK"])
                 check_min_category_freq(exp_info["FRWO_MIN_CATEGORY_FREQ"])
+                check_min_category_freq(exp_info["EXPERT_MIN_CATEGORY_FREQ"])
                 for expert in experts:
                     expert_settings(expert, exp_info)
     except ValueError as e:
