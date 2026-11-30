@@ -1,0 +1,48 @@
+# Ablation study, part 1 of 2: Fairness Reward Weight Optimization as first
+# conceived, without the improvements made to it since -- no unseen state
+# fallback (an unseen state takes the default action, 0) and no merging of
+# rare categories. Its runs give two rows of the ablation:
+#   1. its unadjusted run: equal reward weights, no weight optimization;
+#   2. its `opt_debias` run: weight optimization.
+# configs/experiments/ablation_fallback.yaml adds the unseen state fallback
+# (row 3), and configs/experiments/main.yaml is the full algorithm (row 4).
+# The "Ablation Study" section of notebooks/irl/FRWO_Experiments_Plotting.ipynb
+# plots the four.
+#
+# Every ablation config runs with the main config's tuned hyperparameters
+# (configs/tuned_hyperparameters.yaml), and turns off only the improvements it
+# leaves out, with settings that aren't tuned: FRWO_UNSEEN_STATE_FALLBACK and
+# FRWO_MERGE_RARE_CATEGORIES (see configs/base.yaml). Neither changes the
+# expert, and every config draws the same data splits, demonstrations and
+# seeds for a trial, so the four rows are compared trial by trial against the
+# same demonstrations. That holds only while this config's SELECTED_DATASETS
+# and EXPERT_ALGOS match main.yaml's, so keep them in step.
+#
+# Only the unbiased dataset is run (configs/base.yaml lists no bias types). To
+# also run the ablation under main.yaml's bias types, copy its
+# DEMO_BIAS_TYPE_LIST into `common` below, in both ablation configs.
+#
+# An experiment config holds only where it differs from configs/base.yaml,
+# whose header describes how the two are merged.
+
+# Which of the `datasets` of configs/base.yaml to run: main.yaml's.
+SELECTED_DATASETS:
+  - COMPAS
+  - Adult
+  - ACSIncome__MA
+  - ACSIncome__MS
+
+# The experts whose demonstrations are learned from: main.yaml's.
+EXPERT_ALGOS:
+  - OptClfMDPPol
+  - PostProcDemo
+
+common:
+  # The improvements this config leaves out.
+  FRWO_UNSEEN_STATE_FALLBACK: none
+  FRWO_MERGE_RARE_CATEGORIES: false
+
+  # Only Fairness Reward Weight Optimization: the baselines don't depend on
+  # these settings, so main.yaml's runs of them serve.
+  ALGORITHMS:
+    - Fairness Reward Weight Optimization

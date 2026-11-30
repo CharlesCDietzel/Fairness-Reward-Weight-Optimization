@@ -934,7 +934,7 @@ def build_experiment_plan(config, overrides=None, annotations=None):
             f" not a dataset of {BASE_CONFIG_PATH}. Available: {sorted(datasets)}."
         )
 
-    # Check every expert's reward weights, the unseen state fallback and the
+    # Check every expert's reward weights, the unseen state fallbacks and the
     # rare category merging against every selected experiment now, rather
     # than when its run is reached.
     from frwo.rl.rare_categories import check_min_category_freq
@@ -945,7 +945,13 @@ def build_experiment_plan(config, overrides=None, annotations=None):
         for exp_info in experiments:
             if exp_info["DATASET"] in top_level["SELECTED_DATASETS"]:
                 check_unseen_state_fallback(exp_info["UNSEEN_STATE_FALLBACK"])
+                check_unseen_state_fallback(exp_info["FRWO_UNSEEN_STATE_FALLBACK"])
                 check_min_category_freq(exp_info["FRWO_MIN_CATEGORY_FREQ"])
+                if not isinstance(exp_info["FRWO_MERGE_RARE_CATEGORIES"], bool):
+                    raise ValueError(
+                        "FRWO_MERGE_RARE_CATEGORIES must be true or false, not"
+                        f" {exp_info['FRWO_MERGE_RARE_CATEGORIES']!r}."
+                    )
                 check_min_category_freq(exp_info["EXPERT_MIN_CATEGORY_FREQ"])
                 for expert in experts:
                     expert_settings(expert, exp_info)

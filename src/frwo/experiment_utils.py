@@ -3108,9 +3108,21 @@ def _compute_errors_and_metrics(
 # Fairness Reward Weight Optimization learns; rarer categories are merged (see
 # `frwo.rl.rare_categories`). 0 merges nothing. The expert's MDP is merged by
 # EXPERT_MIN_CATEGORY_FREQ instead, independently.
+#
+# FRWO_MERGE_RARE_CATEGORIES false turns that merging off whatever
+# FRWO_MIN_CATEGORY_FREQ is. Unlike FRWO_MIN_CATEGORY_FREQ, it is not tuned,
+# so an experiment config may set it: the ablation configs do, to run FRWO
+# without merging but with every tuned hyperparameter.
+#
+# FRWO_UNSEEN_STATE_FALLBACK is the unseen state fallback of the policies
+# Fairness Reward Weight Optimization learns, and UNSEEN_STATE_FALLBACK that of
+# the expert's, so that FRWO's can change without changing the
+# demonstrations. Unset, it is UNSEEN_STATE_FALLBACK (see
+# `frwo_unseen_state_fallback()`).
 FRWO_DEFAULTS = {
     "OPT_DEBIAS_LAMDA": SH_DEFAULT_LAMDA,
     "FRWO_MIN_CATEGORY_FREQ": 0,
+    "FRWO_MERGE_RARE_CATEGORIES": True,
 }
 
 
@@ -3125,8 +3137,18 @@ def opt_debias_lamda(exp_info):
 
 
 def frwo_min_category_freq(exp_info):
-    """The rare category merging of the MDPs of the policies FRWO learns."""
+    """The rare category merging of the MDPs of the policies FRWO learns: 0
+    (none) if FRWO_MERGE_RARE_CATEGORIES is off, else FRWO_MIN_CATEGORY_FREQ."""
+    if not _frwo_setting(exp_info, "FRWO_MERGE_RARE_CATEGORIES"):
+        return 0
     return _frwo_setting(exp_info, "FRWO_MIN_CATEGORY_FREQ")
+
+
+def frwo_unseen_state_fallback(exp_info):
+    """The unseen state fallback of the policies FRWO learns:
+    FRWO_UNSEEN_STATE_FALLBACK, or the expert's UNSEEN_STATE_FALLBACK if
+    unset."""
+    return exp_info.get("FRWO_UNSEEN_STATE_FALLBACK", exp_info["UNSEEN_STATE_FALLBACK"])
 
 
 def opt_debias_training_adjust(exp_info, kind):
@@ -3627,7 +3649,7 @@ def prepare_subdominance_of_weights(
         demo_states = ClassificationMDPPolicy(
             mdp=state_mdp,
             pi=None,
-            unseen_state_fallback=exp_info["UNSEEN_STATE_FALLBACK"],
+            unseen_state_fallback=frwo_unseen_state_fallback(exp_info),
         ).lookup_states(X)
     return PreparedSubdominanceOfWeights(state_mdp=state_mdp, demo_states=demo_states)
 
@@ -3674,7 +3696,7 @@ def subdominance_of_weights(
         skip_error_terms=True,
         method=exp_info["METHOD"],
         true_reward_rounding=exp_info["TRUE_REWARD_ROUNDING"],
-        unseen_state_fallback=exp_info["UNSEEN_STATE_FALLBACK"],
+        unseen_state_fallback=frwo_unseen_state_fallback(exp_info),
     )
     # Generate demos from the optimal policy
     yhat = None
@@ -4837,7 +4859,7 @@ def _run_frwo_trials(
                 skip_error_terms=True,
                 method=exp_info["METHOD"],
                 true_reward_rounding=exp_info["TRUE_REWARD_ROUNDING"],
-                unseen_state_fallback=exp_info["UNSEEN_STATE_FALLBACK"],
+                unseen_state_fallback=frwo_unseen_state_fallback(exp_info),
                 min_category_freq=frwo_min_category_freq(exp_info),
             )
 

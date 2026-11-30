@@ -1,0 +1,31 @@
+# Ablation study, part 2 of 2: Fairness Reward Weight Optimization with the
+# nearest unseen state fallback, but without merging of rare categories. Its
+# `opt_debias` run is row 3 of the ablation; its unadjusted run (equal reward
+# weights) isn't part of it. See configs/experiments/ablation_original.yaml
+# for the whole ablation, and keep this config's SELECTED_DATASETS and
+# EXPERT_ALGOS the same as there and in main.yaml.
+#
+# An experiment config holds only where it differs from configs/base.yaml,
+# whose header describes how the two are merged.
+
+# Which of the `datasets` of configs/base.yaml to run: main.yaml's.
+SELECTED_DATASETS:
+  - COMPAS
+  - Adult
+  - ACSIncome__MA
+  - ACSIncome__MS
+
+# The experts whose demonstrations are learned from: main.yaml's.
+EXPERT_ALGOS:
+  - OptClfMDPPol
+  - PostProcDemo
+
+common:
+  # The improvement this config leaves out. FRWO_UNSEEN_STATE_FALLBACK stays
+  # nearest, as configs/base.yaml sets it.
+  FRWO_MERGE_RARE_CATEGORIES: false
+
+  # Only Fairness Reward Weight Optimization: the baselines don't depend on
+  # these settings, so main.yaml's runs of them serve.
+  ALGORITHMS:
+    - Fairness Reward Weight Optimization

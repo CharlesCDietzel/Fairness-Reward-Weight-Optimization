@@ -439,6 +439,45 @@ default is `main`. The notebook then loads the most recent session that ran
 that config, or the session set as `WANDB_SESSION`. It saves each config's
 LaTeX tables in their own folder, under `experiment_output/frwo/exp_tables/`.
 
+### The ablation study
+
+The ablation study shows what each improvement to Fairness Reward Weight
+Optimization adds. Each of its four steps adds one improvement to the step
+before:
+
+| Step | Weights | Unseen state fallback | Rare category merging | Runs |
+|---|---|---|---|---|
+| 1 | equal | none | off | `ablation_original.yaml`, unadjusted |
+| 2 | `opt_debias` | none | off | `ablation_original.yaml`, adjusted |
+| 3 | `opt_debias` | nearest | off | `ablation_fallback.yaml`, adjusted |
+| 4 | `opt_debias` | nearest | on | `main.yaml`, adjusted |
+
+The two ablation configs differ from `main.yaml` only in two settings that
+aren't tuned and don't change the expert:
+
+* `FRWO_UNSEEN_STATE_FALLBACK`: the unseen state fallback of the policies
+  FRWO learns. The expert's is `UNSEEN_STATE_FALLBACK`.
+* `FRWO_MERGE_RARE_CATEGORIES`: `false` turns FRWO's rare category merging off,
+  whatever its tuned `FRWO_MIN_CATEGORY_FREQ` is.
+
+So every step runs with `main.yaml`'s tuned hyperparameters, and a trial draws
+the same data split, demonstrations and seeds in every config. Each step is
+then compared with the one before it trial by trial. This holds only while the
+ablation configs' `SELECTED_DATASETS` and `EXPERT_ALGOS` match `main.yaml`'s,
+so keep them in step. The ablation configs run only Fairness Reward Weight
+Optimization, on the unbiased dataset.
+
+`uv run frwo` runs them along with every other config. To run only the
+ablation, with the main config for its last step:
+
+```sh
+uv run frwo --config main --config ablation_original --config ablation_fallback
+```
+
+The plotting notebook's "Ablation Study" section draws the four steps and makes
+their LaTeX tables. It checks that the configs' runs were scored against the
+same demonstrations, trial by trial.
+
 ### Pausing and resuming
 
 A full run takes a long time. To pause it, run this from the repository root

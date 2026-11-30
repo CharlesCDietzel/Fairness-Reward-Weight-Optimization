@@ -139,11 +139,11 @@ common:
   # tuned and changes the expert's policy (OptClfMDPPol) too, so it changes
   # the demonstrations every technique is scored against.
   TRUE_REWARD_ROUNDING: false
-  # What an optimal classifier policy does with a row whose state its MDP was
-  # never fit to (an "unseen" state: a combination of the state columns and
-  # z that its training data doesn't have). A row is always looked up by its
-  # state columns and z alone: a policy can't observe y, so the states that
-  # differ only by y take the same action. Options:
+  # What the OptClfMDPPol expert's policy does with a row whose state its MDP
+  # was never fit to (an "unseen" state: a combination of the state columns
+  # and z that its training data doesn't have). A row is always looked up by
+  # its state columns and z alone: a policy can't observe y, so the states
+  # that differ only by y take the same action. Options:
   #   none     The default action, 0.
   #   nearest  The majority action of the seen states nearest the row: those
   #            with the same z that differ from it in the fewest state
@@ -151,12 +151,17 @@ common:
   #            tie, the states one column further away join the vote (at most
   #            twice; then the default action).
   # See src/frwo/rl/state_lookup.py. Like METHOD, it is not tuned, and it
-  # changes the expert's policy (OptClfMDPPol) too, so it changes the
-  # demonstrations every technique is scored against. For the learned
-  # policies, nearest did much better than none on Adult and ACSIncome MA
-  # (val and test subdominance), with no detectable difference on COMPAS and
-  # ACSIncome MS.
+  # changes the demonstrations every technique is scored against. The
+  # policies Fairness Reward Weight Optimization learns take theirs from
+  # FRWO_UNSEEN_STATE_FALLBACK below instead.
   UNSEEN_STATE_FALLBACK: nearest
+  # The same, for the policies Fairness Reward Weight Optimization learns,
+  # independent of the expert's. It is not tuned, and it doesn't change the
+  # demonstrations. nearest did much better than none on Adult and ACSIncome
+  # MA (val and test subdominance), with no detectable difference on COMPAS
+  # and ACSIncome MS. The ablation configs (configs/experiments/ablation_*)
+  # set it to none.
+  FRWO_UNSEEN_STATE_FALLBACK: nearest
   # Merging of rare categories in the MDPs of the policies Fairness Reward
   # Weight Optimization learns. A policy takes one action per combination of
   # the state columns and z, so a category that only a few training rows of a
@@ -173,6 +178,10 @@ common:
   # EXPERT_MIN_CATEGORY_FREQ instead, so this doesn't change the
   # demonstrations. See src/frwo/rl/rare_categories.py.
   FRWO_MIN_CATEGORY_FREQ: 0
+  # false turns that merging off, whatever FRWO_MIN_CATEGORY_FREQ is. Unlike
+  # FRWO_MIN_CATEGORY_FREQ, it is not tuned, so an experiment config may set
+  # it, as the ablation configs (configs/experiments/ablation_*) do.
+  FRWO_MERGE_RARE_CATEGORIES: true
   # The same merging of rare categories in the MDP of the OptClfMDPPol
   # expert, independent of FRWO_MIN_CATEGORY_FREQ. The expert is fit anew on
   # each fold it is cross-fit on (see N_EXPERT_DEMOS), so the percentage is
