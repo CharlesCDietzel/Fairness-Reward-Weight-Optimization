@@ -33,17 +33,21 @@ SELECTED_DATASETS:
 # L1 normalized, with 0 for the objectives left out. It can be listed any
 # number of times, with different weights (see configs/base.yaml).
 EXPERT_ALGOS:
-  - OptClfMDPPol
-  # - OptClfMDPPol: {Acc: 2.0, DemPar: 1.0}
+  # - OptClfMDPPol
+  - OptClfMDPPol: {Acc: 0.8, AccPar: 0.05, DemPar: 0.05, EqOpp: 0.05, TNRPar: 0.05}
+  - OptClfMDPPol: {Acc: 0.05, AccPar: 0.8, DemPar: 0.05, EqOpp: 0.05, TNRPar: 0.05}
+  - OptClfMDPPol: {Acc: 0.05, AccPar: 0.05, DemPar: 0.8, EqOpp: 0.05, TNRPar: 0.05}
+  - OptClfMDPPol: {Acc: 0.05, AccPar: 0.05, DemPar: 0.05, EqOpp: 0.8, TNRPar: 0.05}
+  - OptClfMDPPol: {Acc: 0.05, AccPar: 0.05, DemPar: 0.05, EqOpp: 0.05, TNRPar: 0.8}
   # A logistic regression post-processed by a fairlearn ThresholdOptimizer,
   # fit on a class-balanced subsample. It takes its fairness constraint from
   # SH_DEMO_CONSTRAINTS below.
   # - PostProcDemo
-  - OptAcc
+  # - OptAcc
   # - CatBoostOptAcc
   # - XGBoostOptAcc
-  - HardtDemPar
-  - HardtEqOpp
+  # - HardtDemPar
+  # - HardtEqOpp
   # - HardtTNRPar
   # - HardtFPRPar
   # - HardtFNRPar
