@@ -31,7 +31,7 @@ COMPAS:
     tuned_against: null
   Fairness Reward Weight Optimization:
     values:
-      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 200]]
+      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
       OPT_DEBIAS_LAMDA: 0.0012418071008410394
     objective: null
     sweep: null
@@ -93,7 +93,7 @@ Adult:
     tuned_against: null
   Fairness Reward Weight Optimization:
     values:
-      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 200]]
+      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
       OPT_DEBIAS_LAMDA: 4.8349841099035256e-05
     objective: null
     sweep: null
@@ -155,7 +155,7 @@ ACSIncome__MA:
     tuned_against: null
   Fairness Reward Weight Optimization:
     values:
-      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 200]]
+      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
       OPT_DEBIAS_LAMDA: 0.00010126902198666345
     objective: null
     sweep: null
@@ -217,7 +217,7 @@ ACSIncome__MS:
     tuned_against: null
   Fairness Reward Weight Optimization:
     values:
-      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 200]]
+      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
       OPT_DEBIAS_LAMDA: 0.0002512221280489647
     objective: null
     sweep: null

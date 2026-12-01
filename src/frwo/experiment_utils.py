@@ -3220,7 +3220,7 @@ def _apply_weight_adjustments(
     if weight_adjust:
         library = weight_adjust[1]
         optimizer = weight_adjust[2]
-        n_steps = weight_adjust[3] if 3 < len(weight_adjust) else 200
+        n_steps = weight_adjust[3] if 3 < len(weight_adjust) else 1000
         wi = optimize_weights(
             normalize(np.asarray(wi, dtype=float).reshape(1, -1), norm="l1").flatten(),
             feat_obj_set,

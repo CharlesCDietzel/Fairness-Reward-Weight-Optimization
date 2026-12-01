@@ -385,7 +385,7 @@ The sweep of Fairness Reward Weight Optimization searches over
 `OPT_DEBIAS_OPTIMIZER`, which swaps the optimizer of the base's
 `WEIGHT_ADJUST_LIST` entry and keeps its evaluation budget. Its best optimizer
 is written as the dataset's `WEIGHT_ADJUST_LIST`, e.g.
-`[[opt_debias, optuna, TPE, 200]]`. The sweep always runs the `opt_debias`
+`[[opt_debias, optuna, TPE, 1000]]`. The sweep always runs the `opt_debias`
 weight adjustment, whatever `main.yaml` sets `RUN_OPT_DEBIAS` to.
 
 Compare the two files, and if you're happy with the new values, replace the old

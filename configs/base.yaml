@@ -235,7 +235,7 @@ common:
   # override (e.g. `--set OPT_DEBIAS_OPTIMIZER=optuna/TPE`), which swaps the
   # library and optimizer of the entry here and keeps its budget.
   WEIGHT_ADJUST_LIST:
-    - [opt_debias, optuna, GP, 200]
+    - [opt_debias, optuna, GP, 1000]
 
   # Training adjustments: deliberate skews of how Fairness Reward Weight
   # Optimization learns its reward weights, each run on its own in a W&B run of

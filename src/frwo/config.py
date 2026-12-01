@@ -248,7 +248,9 @@ def load_sweep_configs():
     sweep_configs = {}
     for path in sorted(SWEEP_CONFIG_DIR.glob("*.yaml")):
         sweep_config = _read_yaml(path)
-        expert_keys = [k for k in EXPERT_SETTING_KEYS if k in sweep_config["parameters"]]
+        expert_keys = [
+            k for k in EXPERT_SETTING_KEYS if k in sweep_config["parameters"]
+        ]
         if expert_keys:
             raise ValueError(
                 f"{path}: sets {expert_keys}, which change the expert's"
@@ -294,7 +296,7 @@ def load_tuned_hyperparameters(path=TUNED_HYPERPARAMETERS_PATH):
 
 
 class _TunedHyperparametersDumper(yaml.SafeDumper):
-    """Writes lists on one line, e.g. `[[opt_debias, optuna, TPE, 200]]`."""
+    """Writes lists on one line, e.g. `[[opt_debias, optuna, TPE, 1000]]`."""
 
 
 _TunedHyperparametersDumper.add_representer(
@@ -435,7 +437,11 @@ def with_dataset_setting(text, dataset, key, value, note=None):
     while body_end > entry + 1 and is_blank(lines[body_end - 1]):
         body_end -= 1
     body_indent = next(
-        (indent(lines[i]) for i in range(entry + 1, body_end) if not is_blank(lines[i])),
+        (
+            indent(lines[i])
+            for i in range(entry + 1, body_end)
+            if not is_blank(lines[i])
+        ),
         entry_indent + 2,
     )
     if not lines[body_end - 1].endswith("\n"):
@@ -449,7 +455,8 @@ def with_dataset_setting(text, dataset, key, value, note=None):
         (
             i
             for i in range(entry + 1, body_end)
-            if indent(lines[i]) == body_indent and lines[i].lstrip().startswith(f"{key}:")
+            if indent(lines[i]) == body_indent
+            and lines[i].lstrip().startswith(f"{key}:")
         ),
         None,
     )
