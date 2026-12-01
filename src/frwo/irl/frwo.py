@@ -200,9 +200,9 @@ def _select_optimal_policy(
     return clf_pol
 
 
-class OptClfMDPPolicyExpert:
+class FRWOExpert:
     """
-    Configuration holder for the "OptClfMDPPol" expert algo (see
+    Configuration holder for the "FRWOExpert" expert algo (see
     `experiment_utils.generate_expert_algo_lookup()`).
 
     Unlike the other entries in `expert_algo_lookup`, a `ClassificationMDPPolicy`
@@ -1018,7 +1018,7 @@ def generate_non_overfit_demos(
             y.iloc[test],
         )
 
-        if isinstance(clf, OptClfMDPPolicyExpert):
+        if isinstance(clf, FRWOExpert):
             # A ClassificationMDPPolicy can't be fit like a regular
             # classifier: it must be rebuilt (via compute_optimal_policy())
             # from this fold's own training data instead.

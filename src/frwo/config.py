@@ -128,7 +128,7 @@ CONFIG_NAME = "CONFIG_NAME"
 
 # The only expert whose reward weights EXPERT_ALGOS can set (see
 # `parse_expert_algos()`).
-OPT_CLF_MDP_POL = "OptClfMDPPol"
+FRWO_EXPERT = "FRWOExpert"
 
 
 @dataclass(frozen=True)
@@ -143,7 +143,7 @@ class ExpertSpec:
         does the plotting notebook to tell experts apart. For an entry
         without reward weights this is the algorithm itself. Otherwise it is
         built from the weights as written, e.g.
-        `OptClfMDPPol_Acc_2.0_DemPar_1.0`.
+        `FRWOExpert_Acc_2.0_DemPar_1.0`.
     algo : str
         The expert algorithm: a key of
         `experiment_utils.generate_expert_algo_lookup()`.
@@ -223,7 +223,7 @@ def resolve_config_arg(text):
     return path
 
 
-# The settings that change the OptClfMDPPol expert's demonstrations, which
+# The settings that change the FRWOExpert expert's demonstrations, which
 # every technique is scored against. No sweep may set them: a sweep that
 # tuned one would score each of its trials against a different expert, and
 # one that fixed one to a value of its own would tune for an expert the
@@ -682,10 +682,10 @@ def parse_expert_algos(expert_algos):
     Read EXPERT_ALGOS into the experts it lists.
 
     Each entry is either an expert algorithm's name, e.g. `PostProcDemo`, or a
-    mapping from `OptClfMDPPol` to its reward weights, by objective, e.g.
-    `{OptClfMDPPol: {Acc: 2.0, DemPar: 1.0}}`. A plain `OptClfMDPPol`, or one
+    mapping from `FRWOExpert` to its reward weights, by objective, e.g.
+    `{FRWOExpert: {Acc: 2.0, DemPar: 1.0}}`. A plain `FRWOExpert`, or one
     whose mapping is empty, weights its objectives equally. Mapped entries can
-    repeat `OptClfMDPPol`, each with weights of its own. `expert_settings()`
+    repeat `FRWOExpert`, each with weights of its own. `expert_settings()`
     describes how the weights are used.
 
     Returns
@@ -716,19 +716,19 @@ def parse_expert_algos(expert_algos):
 
 def _parse_expert(entry):
     """One entry of EXPERT_ALGOS as an `ExpertSpec`. See `parse_expert_algos()`."""
-    example = f"{{{OPT_CLF_MDP_POL}: {{Acc: 2.0, DemPar: 1.0}}}}"
+    example = f"{{{FRWO_EXPERT}: {{Acc: 2.0, DemPar: 1.0}}}}"
     if isinstance(entry, str):
         return ExpertSpec(name=entry, algo=entry)
     if not isinstance(entry, dict) or len(entry) != 1:
         raise ValueError(
             f"EXPERT_ALGOS entry {entry!r} must be an expert's name, or a mapping"
-            f" from {OPT_CLF_MDP_POL} to its reward weights, e.g. {example}."
+            f" from {FRWO_EXPERT} to its reward weights, e.g. {example}."
         )
 
     ((algo, weights),) = entry.items()
-    if algo != OPT_CLF_MDP_POL:
+    if algo != FRWO_EXPERT:
         raise ValueError(
-            f"EXPERT_ALGOS entry {entry!r}: only {OPT_CLF_MDP_POL} takes reward weights."
+            f"EXPERT_ALGOS entry {entry!r}: only {FRWO_EXPERT} takes reward weights."
         )
     # With every weight commented out, YAML reads the mapping as null.
     if not weights:
@@ -777,7 +777,7 @@ def expert_settings(expert, exp_info):
     settings : dict
         `EXPERT_ALGO`: the expert's name.
         `EXPERT_BASE_ALGO`: its algorithm.
-        `EXPERT_REWARD_WEIGHTS`: for `OptClfMDPPol`, its reward weight for
+        `EXPERT_REWARD_WEIGHTS`: for `FRWOExpert`, its reward weight for
             each of FEAT_EXP_OBJECTIVE_NAMES, in their order. Configured
             weights get 0 for every objective they leave out and are then L1
             normalized (divided by the sum of their absolute values). With
@@ -791,7 +791,7 @@ def expert_settings(expert, exp_info):
         experiment's FEAT_EXP_OBJECTIVE_NAMES.
     """
     reward_weights = None
-    if expert.algo == OPT_CLF_MDP_POL:
+    if expert.algo == FRWO_EXPERT:
         objective_names = list(exp_info["FEAT_EXP_OBJECTIVE_NAMES"])
         if expert.reward_weights is None:
             # Exactly the expression the equal weights have always been

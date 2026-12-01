@@ -38,7 +38,7 @@ with the W&B server running:
 3. [Run](#3-running-the-final-experiments) the final experiments with
    `uv run frwo`.
 
-If the `OptClfMDPPol` expert's rare category merging is to change, choose it
+If the `FRWOExpert` expert's rare category merging is to change, choose it
 [before tuning](#choosing-the-experts-rare-category-merging), since it changes
 what every technique is tuned against.
 
@@ -56,9 +56,9 @@ The experiment settings are split across three kinds of file:
 * `configs/base.yaml` holds everything the experiment configs share. Its
   comments document each setting. It has four parts:
   * `RANDOM_SEED` and `EXPERT_ALGOS` at the top: the global random seed and
-    the experts. The `OptClfMDPPol` expert weights its reward objectives
+    the experts. The `FRWOExpert` expert weights its reward objectives
     equally, unless its entry gives reward weights, e.g.
-    `- OptClfMDPPol: {Acc: 2.0, DemPar: 1.0}`, which are L1 normalized. It
+    `- FRWOExpert: {Acc: 2.0, DemPar: 1.0}`, which are L1 normalized. It
     can be listed several times with different weights.
   * `common`: the settings shared by every experiment.
   * `datasets`: one entry per dataset, holding that dataset's own settings.
@@ -142,7 +142,7 @@ has now. That's a sign they should be tuned again.
 
 ## Choosing the expert's rare category merging
 
-The `OptClfMDPPol` expert can merge the rare categories of its MDP's
+The `FRWOExpert` expert can merge the rare categories of its MDP's
 categorical state columns, as Fairness Reward Weight Optimization's policies
 can, by `EXPERT_MIN_CATEGORY_FREQ` (see `configs/base.yaml`). It is 0, no
 merging, unless a dataset's entry under `datasets` in `configs/base.yaml` sets

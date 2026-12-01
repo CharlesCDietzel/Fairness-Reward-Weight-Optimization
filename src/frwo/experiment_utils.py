@@ -760,14 +760,14 @@ def generate_expert_algo_lookup(feature_types, exp_info=None, trial_i=0):
         ),
     )
 
-    # OptClfMDPPol: optimal classifier policy (see compute_optimal_policy() in
+    # FRWOExpert: optimal classifier policy (see compute_optimal_policy() in
     # frwo.py), with the reward weights EXPERT_ALGOS gives it, L1 normalized,
     # or else with them split equally (and positively) across every
     # feature-expectation objective (see `frwo.config.expert_settings()`). Its
     # ClassificationMDPPolicy is actually built per-fold in
     # generate_non_overfit_demos() since it depends on the objective set and
     # training fold, neither of which is available here yet.
-    opt_clf_mdp_pol_expert = OptClfMDPPolicyExpert(
+    frwo_expert = FRWOExpert(
         feature_types, reward_weights=exp_info.get("EXPERT_REWARD_WEIGHTS")
     )
 
@@ -798,7 +798,7 @@ def generate_expert_algo_lookup(feature_types, exp_info=None, trial_i=0):
         "EqOddsRed": eq_odds_red_wrapper,
         "BoundedGroupLoss": bgl_wrapper,
         "COMPAS": compas_score_high,
-        "OptClfMDPPol": opt_clf_mdp_pol_expert,
+        "FRWOExpert": frwo_expert,
         "PostProcDemo": post_proc_demo_expert,
         # Initial policies
         "OptAccNoisy": UnfairNoisyClassifier(clf=opt_acc_pipe, prob=[0.15, 0.25]),
@@ -1384,7 +1384,7 @@ def _expert_tag(exp_info):
     """
     The run tag of the experiment's expert: its name (EXPERT_ALGO), or its
     algorithm if the name is too long for a W&B tag, as the name of an
-    OptClfMDPPol expert with many reward weights can be. The run config
+    FRWOExpert expert with many reward weights can be. The run config
     still records the name in full.
     """
     name = str(exp_info["EXPERT_ALGO"])
@@ -2287,7 +2287,7 @@ def _generate_expert_demonstrations(
         The demonstrations, feature expectations and performance measures of
         this split.
     """
-    # EXPERT_ALGO names the expert, which for an OptClfMDPPol expert with
+    # EXPERT_ALGO names the expert, which for an FRWOExpert expert with
     # reward weights of its own is not its algorithm.
     expert_algo = exp_info.get("EXPERT_BASE_ALGO", exp_info["EXPERT_ALGO"])
     clf = copy.deepcopy(expert_algo_lookup[expert_algo])

@@ -32,18 +32,18 @@ RANDOM_SEED: 42
 # The experts whose demonstrations are learned from. Every selected experiment
 # is run once per expert. An experiment config may set its own.
 #
-# OptClfMDPPol, the optimal classifier policy, takes its reward weights from
-# its entry. A plain `- OptClfMDPPol` weights every FEAT_EXP_OBJECTIVE_NAMES
+# FRWOExpert, the optimal classifier policy, takes its reward weights from
+# its entry. A plain `- FRWOExpert` weights every FEAT_EXP_OBJECTIVE_NAMES
 # objective equally. Written as a mapping to reward weights by objective, e.g.
-# `- OptClfMDPPol: {Acc: 2.0, DemPar: 1.0}`, the objectives it leaves out get
+# `- FRWOExpert: {Acc: 2.0, DemPar: 1.0}`, the objectives it leaves out get
 # 0, and the weights are L1 normalized (divided by the sum of their absolute
 # values; negative weights are allowed). It can be listed any number of times,
 # each with different weights. A weighted copy's name (its EXPERT_ALGO in W&B
 # and the plotting notebook) is built from its weights as written, e.g.
-# `OptClfMDPPol_Acc_2.0_DemPar_1.0`.
+# `FRWOExpert_Acc_2.0_DemPar_1.0`.
 EXPERT_ALGOS:
-  - OptClfMDPPol
-  # - OptClfMDPPol: {Acc: 2.0, DemPar: 1.0}
+  - FRWOExpert
+  # - FRWOExpert: {Acc: 2.0, DemPar: 1.0}
   # A logistic regression post-processed by a fairlearn ThresholdOptimizer,
   # fit on a class-balanced subsample. It takes its fairness constraint from
   # SH_DEMO_CONSTRAINTS below.
@@ -116,7 +116,7 @@ common:
   # FRWO Policy learning parameters
   ##
   # The LP solver of every optimal classifier policy (options: 'highs',
-  # 'highs-ds', 'highs-ipm'). Not tuned: the expert's policy (OptClfMDPPol) is
+  # 'highs-ds', 'highs-ipm'). Not tuned: the expert's policy (FRWOExpert) is
   # solved with it too, so changing it would also change the demonstrations
   # every technique is scored against. All three solve the LP exactly, so
   # they should only differ in which policy they return when several are
@@ -136,10 +136,10 @@ common:
   # problem's constraints, and is scored by that problem's linear reward,
   # which can overstate it. See `_ReducedLP.true_reward_rounder()` and
   # `_ReducedLP.rounder()` in src/frwo/rl/clf_mdp.py. Like METHOD, it is not
-  # tuned and changes the expert's policy (OptClfMDPPol) too, so it changes
+  # tuned and changes the expert's policy (FRWOExpert) too, so it changes
   # the demonstrations every technique is scored against.
   TRUE_REWARD_ROUNDING: false
-  # What the OptClfMDPPol expert's policy does with a row whose state its MDP
+  # What the FRWOExpert expert's policy does with a row whose state its MDP
   # was never fit to (an "unseen" state: a combination of the state columns
   # and z that its training data doesn't have). A row is always looked up by
   # its state columns and z alone: a policy can't observe y, so the states
@@ -174,7 +174,7 @@ common:
   # rows, a percentage of all the training rows so that it scales with the
   # training set. Boolean and numeric state columns are never merged. 0 merges
   # nothing. Tuned per dataset by the Fairness Reward Weight Optimization
-  # sweep. The expert's MDP (OptClfMDPPol) is merged by
+  # sweep. The expert's MDP (FRWOExpert) is merged by
   # EXPERT_MIN_CATEGORY_FREQ instead, so this doesn't change the
   # demonstrations. See src/frwo/rl/rare_categories.py.
   FRWO_MIN_CATEGORY_FREQ: 0
@@ -182,7 +182,7 @@ common:
   # FRWO_MIN_CATEGORY_FREQ, it is not tuned, so an experiment config may set
   # it, as the ablation configs (configs/experiments/ablation_*) do.
   FRWO_MERGE_RARE_CATEGORIES: true
-  # The same merging of rare categories in the MDP of the OptClfMDPPol
+  # The same merging of rare categories in the MDP of the FRWOExpert
   # expert, independent of FRWO_MIN_CATEGORY_FREQ. The expert is fit anew on
   # each fold it is cross-fit on (see N_EXPERT_DEMOS), so the percentage is
   # of that fold's training rows. 0 merges nothing. Like METHOD, it is never

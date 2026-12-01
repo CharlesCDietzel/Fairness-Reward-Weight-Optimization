@@ -17,7 +17,7 @@ SELECTED_DATASETS:
 
 # The experts whose demonstrations are learned from: main.yaml's.
 EXPERT_ALGOS:
-  - OptClfMDPPol
+  - FRWOExpert
   - PostProcDemo
 
 common:

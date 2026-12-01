@@ -1,6 +1,6 @@
 """
 Choosing EXPERT_MIN_CATEGORY_FREQ, the rare category merging of the
-OptClfMDPPol expert's MDP (see `frwo.rl.rare_categories`), for each dataset:
+FRWOExpert expert's MDP (see `frwo.rl.rare_categories`), for each dataset:
 `uv run frwo-select-expert`.
 
 The expert is part of the benchmark every technique is scored against, so the
@@ -29,7 +29,7 @@ significantly under 1.0 (one-sided t-test, Holm-corrected across the
 candidates); of those, the one with the lowest mean. Otherwise the
 recommendation is 0: no merging.
 
-With several OptClfMDPPol entries in EXPERT_ALGOS, each is scored against its
+With several FRWOExpert entries in EXPERT_ALGOS, each is scored against its
 own unmerged self, and a trial's score is their mean, since the one setting
 applies to all of them.
 
@@ -52,7 +52,7 @@ from scipy import stats
 
 from frwo.config import (
     BASE_CONFIG_PATH,
-    OPT_CLF_MDP_POL,
+    FRWO_EXPERT,
     REPO_ROOT,
     build_experiment_plan,
     expert_settings,
@@ -92,7 +92,7 @@ def score_trial(exp_info, experts, X, y, feature_types, trial_i, candidates):
     exp_info : dict
         The experiment's `exp_info`, from `build_experiment_plan()`.
     experts : list<frwo.config.ExpertSpec>
-        The OptClfMDPPol experts to score.
+        The FRWOExpert experts to score.
     X, y, feature_types
         The dataset, as `load_experiment_dataset()` returns it.
     trial_i : int
@@ -244,7 +244,7 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description=(
             f"Recommend each dataset's {KEY}: the rare category merging of the"
-            " OptClfMDPPol expert's MDP, chosen by scoring each candidate's"
+            " FRWOExpert expert's MDP, chosen by scoring each candidate's"
             " expert against the unmerged expert, by subdominance, on the"
             " training split alone. Writes configs/base.yaml.new, a copy of"
             " configs/base.yaml with the recommended values set, for review."
@@ -327,10 +327,10 @@ def select_main(argv=None):
     plan = build_experiment_plan(
         config, overrides=dict(parse_assignment(text) for text in args.overrides)
     )
-    experts = [expert for expert in plan.experts if expert.algo == OPT_CLF_MDP_POL]
+    experts = [expert for expert in plan.experts if expert.algo == FRWO_EXPERT]
     if not experts:
         sys.exit(
-            f"{plan.config_name}: EXPERT_ALGOS has no {OPT_CLF_MDP_POL} expert, so"
+            f"{plan.config_name}: EXPERT_ALGOS has no {FRWO_EXPERT} expert, so"
             f" {KEY} changes nothing."
         )
     datasets = args.datasets or list(plan.selected_datasets)
