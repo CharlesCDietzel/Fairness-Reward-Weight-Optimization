@@ -479,11 +479,12 @@ def _can_continue(saved, config, parallel_sweeps, exp_info):
     return True
 
 
-def _open_sweeps(targets, sweep_configs, config):
+def _open_sweeps(targets, sweep_configs, experiment_config):
     """
     Create the sweeps of `targets`, or find the ones an interrupted
     `frwo-tune` left, as long as nothing they depend on has changed since.
-    A new sweep keeps a copy of `config`, the resolved main experiment config.
+    A new sweep keeps a copy of `experiment_config`, the resolved main
+    experiment config.
     """
     entity = os.environ.get("WANDB_ENTITY") or _api().default_entity
 
@@ -503,7 +504,7 @@ def _open_sweeps(targets, sweep_configs, config):
             shutil.rmtree(directory, ignore_errors=True)
             directory.mkdir(parents=True)
             (directory / "experiment.yaml").write_text(
-                yaml.safe_dump(config, sort_keys=False)
+                yaml.safe_dump(experiment_config, sort_keys=False)
             )
             sweep = TuningSweep(
                 name=config["name"],
