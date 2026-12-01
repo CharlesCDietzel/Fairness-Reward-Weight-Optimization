@@ -202,7 +202,7 @@ common:
   # TODO: Switch to 1 trial for testing
   # TODO: Switch to 3 trials for hyperparameter tuning
   # TODO: Switch to 10 trials for final experiments
-  N_TRIALS: 1
+  N_TRIALS: 10
   # How many times each technique whose training is random is run in each of
   # its runs, keeping the run that did best on its own training objective:
   # Fairness Reward Weight Optimization's `opt_debias` weight search (each
@@ -215,7 +215,7 @@ common:
   # the trial, so the runs a trial compares stay paired.
   # TODO: Switch to 1 restart for testing
   # TODO: Switch to 3 restarts for hyperparameter tuning and final experiments
-  N_RESTARTS: 1
+  N_RESTARTS: 3
   N_SUBDOMINANCE_GROUPS: 50
   DOT_WEIGHTS_FEAT_EXP: true
   N_DATASET_SAMPLES: null

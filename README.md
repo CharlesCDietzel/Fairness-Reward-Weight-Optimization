@@ -186,7 +186,11 @@ keep each result before starting the next.
 
 ## 1. Tuning hyperparameters
 
-One command does all of the tuning:
+Before tuning hyperparameters, make sure to set N_TRIALS and N_RESTARTS to 3 in
+`configs/base.yaml`. This will ensure the tuned hyperparameters are robust
+against run-to-run variation. 
+
+Run one command to perform all of the tuning:
 
 ```sh
 uv run frwo-tune
@@ -403,9 +407,12 @@ algorithm at a time, keep each result before starting the next.
 
 ## 3. Running the final experiments
 
-Set `N_TRIALS` in the base's `common` to the number of trials to average over.
-3 is the number used for the paper results. Check that each experiment
-config's `SELECTED_DATASETS` lists every dataset to report on, then run:
+To reproduce the paper results, make sure to set N_TRIALS to 10 and N_RESTARTS 
+to 3 in `configs/base.yaml`. This is to ensure that the training results are
+robust against run-to-run variation. 
+
+Check that each experiment config's `SELECTED_DATASETS` lists every dataset to 
+report on, then run:
 
 ```sh
 uv run frwo
