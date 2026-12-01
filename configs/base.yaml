@@ -228,8 +228,9 @@ common:
   # on or off.
   RUN_OPT_DEBIAS: true
   # The `opt_debias` weight adjustment, as [opt_debias, <library>, <optimizer>,
-  # <evaluation budget>]. The optimizers: optuna GP, SMAC and TPE, and
-  # pybobyqa Multi-Start BOBYQA. Which is best is tuned per dataset, so each
+  # <evaluation budget>]. The optimizers: optuna GP, SMAC, TPE and Sobol
+  # (quasi-random search), pybobyqa Multi-Start BOBYQA, and scipy
+  # Differential Evolution. Which is best is tuned per dataset, so each
   # tuned dataset's comes from configs/tuned_hyperparameters.yaml; this one
   # is for the rest. A sweep tunes it through the OPT_DEBIAS_OPTIMIZER
   # override (e.g. `--set OPT_DEBIAS_OPTIMIZER=optuna/TPE`), which swaps the

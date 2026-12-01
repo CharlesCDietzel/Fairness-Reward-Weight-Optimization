@@ -17,6 +17,7 @@ import optuna
 import optunahub
 import wandb
 import pybobyqa
+import scipy.optimize
 from catboost import CatBoostClassifier
 from ConfigSpace import Configuration
 from fairlearn.metrics import (
@@ -3435,9 +3436,20 @@ def _search_weights(
                 deterministic_objective=True,
             )
         elif optimizer == "TPE":
+            # Since optuna 5.0, this is the multivariate TPE (it models the
+            # weights jointly), its default for a single objective.
             sampler = optuna.samplers.TPESampler(seed=seed)
+        elif optimizer == "Sobol":
+            # Quasi-random search, a baseline for the model-based optimizers.
+            # Without scrambling, the sequence ignores the seed, and every
+            # restart would evaluate the same points.
+            sampler = optuna.samplers.QMCSampler(
+                qmc_type="sobol", scramble=True, seed=seed
+            )
         elif optimizer == "SMAC":
             sampler = make_smac_sampler(names, n_steps, seed, x0_params=x0_params)
+        else:
+            raise ValueError(f"Unknown optuna opt_debias optimizer: {optimizer!r}")
         study = optuna.create_study(
             direction="minimize",
             sampler=sampler,
@@ -3446,8 +3458,8 @@ def _search_weights(
             # any seed), which is a source of non-determinism.
             study_name=f"opt_debias_{seed}",
         )
-        if optimizer in ("GP", "TPE") and x0_params is not None:
-            # GPSampler and TPESampler have no x0 parameter; evaluating
+        if optimizer != "SMAC" and x0_params is not None:
+            # GPSampler, TPESampler and QMCSampler have no x0 parameter; evaluating
             # the initial weights as the first trial gives them the same
             # starting point the other optimizers get.
             study.enqueue_trial(x0_params)
@@ -3473,10 +3485,94 @@ def _search_weights(
                     seek_global_minimum=True,
                     maxfun=n_steps,
                 )
+        else:
+            raise ValueError(f"Unknown pybobyqa opt_debias optimizer: {optimizer!r}")
         unnormalized_wi = np.array(soln.x)
         logging.info(f"unnormalized_wi: {unnormalized_wi}")
         return unnormalized_wi, float(soln.f)
+    elif library == "scipy":
+        objective = partial(pybobyqa_objective, **objective_kwargs)
+        if optimizer == "Differential Evolution":
+            return _differential_evolution(objective, n_weights, n_steps, seed, x0)
+        raise ValueError(f"Unknown scipy opt_debias optimizer: {optimizer!r}")
     raise ValueError(f"Unknown opt_debias library: {library!r}")
+
+
+# The population of `_differential_evolution()`, per weight: 10 gives 50
+# members for 5 weights, so about 19 generations in a budget of 1000.
+DE_POPSIZE = 10
+
+
+class _BudgetedObjective:
+    """Wraps an objective to evaluate it at most `n_steps` times, keeping the
+    best point it was evaluated at. Past the budget, it returns infinity
+    without evaluating anything."""
+
+    def __init__(self, objective, n_steps):
+        self.objective = objective
+        self.n_steps = n_steps
+        self.n_evals = 0
+        self.best_x = None
+        self.best_f = np.inf
+
+    @property
+    def exhausted(self):
+        return self.n_evals >= self.n_steps
+
+    def __call__(self, x):
+        if self.exhausted:
+            return np.inf
+        self.n_evals += 1
+        f = float(self.objective(x))
+        # A tie keeps the earliest point, as optuna's best_params does
+        if self.best_x is None or f < self.best_f:
+            self.best_x, self.best_f = np.array(x, dtype=float), f
+        return f
+
+
+def _differential_evolution(objective, n_weights, n_steps, seed, x0):
+    """
+    One restart of `_search_weights()` by scipy's differential evolution, of
+    exactly `n_steps` evaluations.
+
+    On a piecewise-constant objective, the population can converge (all its
+    members equally good) well before the budget is spent; the search then
+    starts over from a new population, as Multi-Start BOBYQA does, until the
+    budget is. Only the first population includes `x0`.
+
+    Returns
+    -------
+    unnormalized_wi : numpy.ndarray
+    objective : float
+    """
+    budgeted = _BudgetedObjective(objective, n_steps)
+    # One generator for every population, so they all differ but stay
+    # determined by `seed`
+    rng = np.random.default_rng(seed)
+    bounds = [(-1.0, 1.0)] * n_weights
+
+    def stop_when_exhausted(intermediate_result):
+        return budgeted.exhausted
+
+    while not budgeted.exhausted:
+        scipy.optimize.differential_evolution(
+            budgeted,
+            bounds,
+            # The budget, not the generation count, ends the search
+            maxiter=n_steps,
+            popsize=DE_POPSIZE,
+            rng=rng,
+            callback=stop_when_exhausted,
+            # A gradient-based polish is pointless on a piecewise-constant
+            # objective, and would spend evaluations outside the budget
+            polish=False,
+            # Low-discrepancy like Sobol, but without its need for a power of
+            # 2 population
+            init="halton",
+            x0=x0,
+        )
+        x0 = None
+    return budgeted.best_x, budgeted.best_f
 
 
 def make_smac_sampler(names, n_steps, seed, x0_params=None):
@@ -3583,7 +3679,8 @@ def pybobyqa_objective(
     prepared=None,
     step_logger=None,
 ):
-    """Objective function for Py-BOBYQA optimization of weights."""
+    """Objective function for the optimizers that pass the weights as an array:
+    Py-BOBYQA and scipy's differential evolution."""
     unnormalized_weights = np.array(unnormalized_weights)
     # Evaluate the weights using the provided evaluation function
     subdominance_loss = subdominance_of_weights(

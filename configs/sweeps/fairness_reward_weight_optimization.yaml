@@ -42,7 +42,9 @@ parameters:
       - optuna/GP
       - optuna/SMAC
       - optuna/TPE
+      - optuna/Sobol
       - pybobyqa/Multi-Start BOBYQA
+      - scipy/Differential Evolution
   # How many of a protected group's training rows a category of a
   # categorical state column needs to keep its own states in that group, as a
   # percentage of all the training rows; rarer ones are merged (0: none). See
