@@ -37,10 +37,14 @@ parameters:
   # WEIGHT_ADJUST_LIST, keeping its evaluation budget (see src/frwo/config.py).
   # The best one is written to configs/tuned_hyperparameters.yaml as the
   # dataset's WEIGHT_ADJUST_LIST.
+  #
+  # optuna GP and SMAC are left out: their overhead fits 5-15x fewer
+  # evaluations than TPE's into the same time, and at equal time they did
+  # worse than TPE and differential evolution on every dataset (measured
+  # 2026-11-30). The other four reach similar numbers of evaluations in the
+  # same time, so they share one budget.
   OPT_DEBIAS_OPTIMIZER:
     values:
-      - optuna/GP
-      - optuna/SMAC
       - optuna/TPE
       - optuna/Sobol
       - pybobyqa/Multi-Start BOBYQA

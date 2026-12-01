@@ -3310,6 +3310,7 @@ class _OptDebiasStepLogger:
 
 
 @single_threaded_blas
+@single_threaded_torch
 def optimize_weights(
     wi,
     feat_obj_set,

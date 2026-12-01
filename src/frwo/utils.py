@@ -40,6 +40,34 @@ def single_threaded_blas(func):
     return wrapper
 
 
+def single_threaded_torch(func):
+    """
+    Decorator that runs `func` with torch limited to one thread, then puts the
+    thread count back.
+
+    For Fairness Reward Weight Optimization's weight search, whose GP
+    optimizer (optuna's GPSampler) runs on torch. One thread was faster than
+    torch's default of every core even on an idle machine (300 GP steps: 96 s
+    rather than 157 s, with identical weights), and more so when several
+    searches run at once, as a sweep's trials do. As with
+    `single_threaded_blas()`, it also makes the results independent of the
+    machine's core count.
+    """
+
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        import torch
+
+        n_threads = torch.get_num_threads()
+        torch.set_num_threads(1)
+        try:
+            return func(*args, **kwargs)
+        finally:
+            torch.set_num_threads(n_threads)
+
+    return wrapper
+
+
 class ManualClassifier:
     """
     A Scikit-Learn compatible classifier that allows for manual predictions.
