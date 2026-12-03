@@ -1376,8 +1376,25 @@ def new_session_id():
     return f"{datetime.datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
 
 
-# W&B rejects a run tag longer than this.
+# W&B rejects a run tag or job type longer than this.
 WANDB_TAG_MAX_LEN = 64
+
+
+def _wandb_label(label):
+    """
+    Fit a run tag or job type into W&B's `WANDB_TAG_MAX_LEN` characters.
+
+    A label that fits is returned unchanged. A longer one -- e.g. the job type
+    of an `opt_debias` run with a long optimizer name and a training
+    adjustment -- is cut short and ends in a hash of the full label, so that two
+    long labels which share their start still differ. The run name and config
+    keep the full label.
+    """
+    label = str(label)
+    if len(label) <= WANDB_TAG_MAX_LEN:
+        return label
+    digest = hashlib.sha1(label.encode()).hexdigest()[:8]
+    return f"{label[: WANDB_TAG_MAX_LEN - len(digest) - 1]}~{digest}"
 
 
 def _expert_tag(exp_info):
@@ -1458,7 +1475,9 @@ def start_wandb_run(
     training_kind, training_entry = training_adjust
     training_name = training_adjust_name(training_adjust)
     # The run name holds the whole training adjustment, but the job type and
-    # tags, which W&B limits to 64 characters, only its kind.
+    # tags, which W&B limits to 64 characters, only its kind; even so, a long
+    # weight adjustment name can push them past the limit, so `_wandb_label`
+    # shortens them below.
     run_adjust_name = job_type = adjust_name
     adjust_tags = [adjust_name]
     if training_name:
@@ -1492,16 +1511,19 @@ def start_wandb_run(
         project=WANDB_PROJECT,
         entity=WANDB_ENTITY,
         group=group,
-        job_type=job_type,
+        job_type=_wandb_label(job_type),
         name=f"{group}__{algorithm_name}__{bias_name}__{run_adjust_name}__trial{trial_i}",
         config=config,
         tags=[
-            str(exp_info["DATASET"]),
-            _expert_tag(exp_info),
-            str(exp_info["IRL_METHOD"]),
-            algorithm_name,
-            bias_name,
-            *adjust_tags,
+            _wandb_label(tag)
+            for tag in (
+                exp_info["DATASET"],
+                _expert_tag(exp_info),
+                exp_info["IRL_METHOD"],
+                algorithm_name,
+                bias_name,
+                *adjust_tags,
+            )
         ],
     )
 
