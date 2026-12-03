@@ -17,115 +17,117 @@
 COMPAS:
   Fair LogLoss DP:
     values:
-      FAIR_LOGLOSS_DP_C: 0.03252274616873708
-      FAIR_LOGLOSS_DP_RANDOM_INIT: true
-    objective: null
-    sweep: null
-    tuned_against: null
+      FAIR_LOGLOSS_DP_C: 0.0007647518119577636
+      FAIR_LOGLOSS_DP_RANDOM_INIT: false
+    objective: 0.601626226774203
+    sweep: charlescdietzel/frwo-tuning/i7yx6sm1
+    tuned_against: c203a43957dad2c0
   Fair LogLoss EqOdds:
     values:
-      FAIR_LOGLOSS_EQODDS_C: 0.005430941290620803
+      FAIR_LOGLOSS_EQODDS_C: 0.2240050785421036
       FAIR_LOGLOSS_EQODDS_RANDOM_INIT: false
-    objective: null
-    sweep: null
-    tuned_against: null
+    objective: 0.3929456084440969
+    sweep: charlescdietzel/frwo-tuning/4k0xsy73
+    tuned_against: c203a43957dad2c0
   Fairness Reward Weight Optimization:
     values:
       WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
-      OPT_DEBIAS_LAMDA: 0.0012418071008410394
-    objective: null
-    sweep: null
-    tuned_against: null
+      FRWO_MIN_CATEGORY_FREQ: 2
+      OPT_DEBIAS_LAMDA: 0.001414735987446053
+    objective: 0.3223508595326568
+    sweep: charlescdietzel/frwo-tuning/vnj0v3gj
+    tuned_against: c203a43957dad2c0
   Superhuman Fairness:
     values:
-      SH_ITERS: 11
-      SH_LR_THETA: 0.0011627711891745746
-      SH_LAMDA: 1.2236705262018702e-06
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_ITERS: 60
+      SH_LR_THETA: 0.022362476382452364
+      SH_LAMDA: 3.9755676562583573e-07
+    objective: 2.525083458302827
+    sweep: charlescdietzel/frwo-tuning/mp8jq2e0
+    tuned_against: c203a43957dad2c0
   Superhuman Fairness Fixed:
     values:
-      SH_FIXED_ITERS: 31
-      SH_FIXED_LR_THETA: 0.0584638628103295
-      SH_FIXED_LAMDA: 0.03264095944246435
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_FIXED_ITERS: 24
+      SH_FIXED_LR_THETA: 0.021276515101432716
+      SH_FIXED_LAMDA: 0.025517120062915025
+    objective: 0.9402981544291384
+    sweep: charlescdietzel/frwo-tuning/5kzcqotg
+    tuned_against: c203a43957dad2c0
   Superhuman Fairness Neural Network:
     values:
-      SH_NN_ITERS: 25
-      SH_NN_LR_THETA: 1.8756443084421072e-06
-      SH_NN_LAMDA: 0.03876437301911277
+      SH_NN_ITERS: 42
+      SH_NN_LR_THETA: 8.003027569531866e-05
+      SH_NN_LAMDA: 0.04526117425123287
       SH_NN_HIDDEN_NODES: 256
-      SH_NN_BASE_FIT_EPOCHS: 37678
-      SH_NN_LR_BOOST_FACTOR: 2.0729952724193645
-      SH_NN_LR_DECAY_GAMMA_FRAC: 0.5485464041257364
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_NN_BASE_FIT_EPOCHS: 13048
+      SH_NN_LR_BOOST_FACTOR: 2.084121720875299
+      SH_NN_LR_DECAY_GAMMA_FRAC: 0.8540787559121799
+    objective: 2.521019335197101
+    sweep: charlescdietzel/frwo-tuning/l0xayf98
+    tuned_against: c203a43957dad2c0
   Superhuman Fairness Neural Network Fixed:
     values:
-      SH_NN_FIXED_ITERS: 46
-      SH_NN_FIXED_LR_THETA: 6.139648645716199e-06
-      SH_NN_FIXED_LAMDA: 0.0029712133934558026
-      SH_NN_FIXED_HIDDEN_NODES: 256
-      SH_NN_FIXED_BASE_FIT_EPOCHS: 14776
-      SH_NN_FIXED_LR_BOOST_FACTOR: 4.3761452477779335
-      SH_NN_FIXED_LR_DECAY_GAMMA_FRAC: 0.5524600756202656
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_NN_FIXED_ITERS: 70
+      SH_NN_FIXED_LR_THETA: 5.440776871146081e-07
+      SH_NN_FIXED_LAMDA: 0.10553937546015273
+      SH_NN_FIXED_HIDDEN_NODES: 1024
+      SH_NN_FIXED_BASE_FIT_EPOCHS: 19342
+      SH_NN_FIXED_LR_BOOST_FACTOR: 4.728355444904472
+      SH_NN_FIXED_LR_DECAY_GAMMA_FRAC: 0.5818342349296116
+    objective: 0.4236307480177578
+    sweep: charlescdietzel/frwo-tuning/a5t6f7zn
+    tuned_against: c203a43957dad2c0
 Adult:
   Fair LogLoss DP:
     values:
-      FAIR_LOGLOSS_DP_C: 0.0006918387368540275
-      FAIR_LOGLOSS_DP_RANDOM_INIT: true
-    objective: null
-    sweep: null
-    tuned_against: null
+      FAIR_LOGLOSS_DP_C: 0.18291332508119154
+      FAIR_LOGLOSS_DP_RANDOM_INIT: false
+    objective: 2.314681459861973
+    sweep: charlescdietzel/frwo-tuning/j6pgyn25
+    tuned_against: 39ed3512f7f53b29
   Fair LogLoss EqOdds:
     values:
-      FAIR_LOGLOSS_EQODDS_C: 0.000937754140805154
-      FAIR_LOGLOSS_EQODDS_RANDOM_INIT: false
-    objective: null
-    sweep: null
-    tuned_against: null
+      FAIR_LOGLOSS_EQODDS_C: 0.18393276774656828
+      FAIR_LOGLOSS_EQODDS_RANDOM_INIT: true
+    objective: 2.3952282018677895
+    sweep: charlescdietzel/frwo-tuning/2ttt1rpk
+    tuned_against: 39ed3512f7f53b29
   Fairness Reward Weight Optimization:
     values:
-      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
-      OPT_DEBIAS_LAMDA: 4.8349841099035256e-05
-    objective: null
-    sweep: null
-    tuned_against: null
+      WEIGHT_ADJUST_LIST: [[opt_debias, scipy, Differential Evolution, 1000]]
+      FRWO_MIN_CATEGORY_FREQ: 1
+      OPT_DEBIAS_LAMDA: 0.00010384215745536347
+    objective: 0.4691558478731341
+    sweep: charlescdietzel/frwo-tuning/b5yaz502
+    tuned_against: 39ed3512f7f53b29
   Superhuman Fairness:
     values:
-      SH_ITERS: 25
-      SH_LR_THETA: 0.043885783176710866
-      SH_LAMDA: 0.00023019852818829072
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_ITERS: 8
+      SH_LR_THETA: 0.0007050633456676386
+      SH_LAMDA: 0.020296278700878207
+    objective: 3.194069695479212
+    sweep: charlescdietzel/frwo-tuning/clt8hg7b
+    tuned_against: 39ed3512f7f53b29
   Superhuman Fairness Fixed:
     values:
-      SH_FIXED_ITERS: 41
-      SH_FIXED_LR_THETA: 0.15415456396873176
-      SH_FIXED_LAMDA: 2.1145972343252184e-05
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_FIXED_ITERS: 39
+      SH_FIXED_LR_THETA: 0.38312348879128616
+      SH_FIXED_LAMDA: 2.2526074982458042e-05
+    objective: 2.4705769628715912
+    sweep: charlescdietzel/frwo-tuning/iosy6bmb
+    tuned_against: 39ed3512f7f53b29
   Superhuman Fairness Neural Network:
     values:
-      SH_NN_ITERS: 6
-      SH_NN_LR_THETA: 4.3002684550514485e-06
-      SH_NN_LAMDA: 0.052486545159021646
-      SH_NN_HIDDEN_NODES: 1024
-      SH_NN_BASE_FIT_EPOCHS: 30581
-      SH_NN_LR_BOOST_FACTOR: 1.3697374018428718
-      SH_NN_LR_DECAY_GAMMA_FRAC: 0.8383621394533503
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_NN_ITERS: 18
+      SH_NN_LR_THETA: 3.5181283502220022e-06
+      SH_NN_LAMDA: 0.04640628810292395
+      SH_NN_HIDDEN_NODES: 256
+      SH_NN_BASE_FIT_EPOCHS: 39739
+      SH_NN_LR_BOOST_FACTOR: 1.4365816355301244
+      SH_NN_LR_DECAY_GAMMA_FRAC: 0.8752546983884009
+    objective: 1.9931841704091782
+    sweep: charlescdietzel/frwo-tuning/uc36yff1
+    tuned_against: 39ed3512f7f53b29
   Superhuman Fairness Neural Network Fixed:
     values:
       SH_NN_FIXED_ITERS: 100
@@ -135,130 +137,132 @@ Adult:
       SH_NN_FIXED_BASE_FIT_EPOCHS: 446
       SH_NN_FIXED_LR_BOOST_FACTOR: 2.437172103280571
       SH_NN_FIXED_LR_DECAY_GAMMA_FRAC: 0.9820962556730803
-    objective: null
-    sweep: null
-    tuned_against: null
+    objective: 0.9702800378233224
+    sweep: charlescdietzel/frwo-tuning/0ps2uuuk
+    tuned_against: 39ed3512f7f53b29
 ACSIncome__MA:
   Fair LogLoss DP:
     values:
-      FAIR_LOGLOSS_DP_C: 0.008832472012696862
+      FAIR_LOGLOSS_DP_C: 0.11351415382906944
       FAIR_LOGLOSS_DP_RANDOM_INIT: true
-    objective: null
-    sweep: null
-    tuned_against: null
+    objective: 0.8539435391412458
+    sweep: charlescdietzel/frwo-tuning/uw86sqz3
+    tuned_against: 21d8078116a663b7
   Fair LogLoss EqOdds:
     values:
-      FAIR_LOGLOSS_EQODDS_C: 0.006703193385015265
+      FAIR_LOGLOSS_EQODDS_C: 0.0419986699419333
       FAIR_LOGLOSS_EQODDS_RANDOM_INIT: true
-    objective: null
-    sweep: null
-    tuned_against: null
+    objective: 0.5716661398977346
+    sweep: charlescdietzel/frwo-tuning/xytct3wl
+    tuned_against: 21d8078116a663b7
   Fairness Reward Weight Optimization:
     values:
-      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
-      OPT_DEBIAS_LAMDA: 0.00010126902198666345
-    objective: null
-    sweep: null
-    tuned_against: null
+      WEIGHT_ADJUST_LIST: [[opt_debias, pybobyqa, Multi-Start BOBYQA, 1000]]
+      FRWO_MIN_CATEGORY_FREQ: 7
+      OPT_DEBIAS_LAMDA: 0.05671907952101506
+    objective: 0.2964289747972774
+    sweep: charlescdietzel/frwo-tuning/b7jmd5yq
+    tuned_against: 21d8078116a663b7
   Superhuman Fairness:
     values:
-      SH_ITERS: 48
-      SH_LR_THETA: 0.0004870405951653783
-      SH_LAMDA: 2.2350394946202925e-06
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_ITERS: 45
+      SH_LR_THETA: 0.0035987797890982666
+      SH_LAMDA: 1.2800631917579177e-06
+    objective: 3.740384101567071
+    sweep: charlescdietzel/frwo-tuning/2dahf1gv
+    tuned_against: 21d8078116a663b7
   Superhuman Fairness Fixed:
     values:
-      SH_FIXED_ITERS: 21
-      SH_FIXED_LR_THETA: 0.7623845273509021
-      SH_FIXED_LAMDA: 0.3492396993694234
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_FIXED_ITERS: 17
+      SH_FIXED_LR_THETA: 0.3788095155955764
+      SH_FIXED_LAMDA: 0.5672894699674835
+    objective: 0.5088167635922033
+    sweep: charlescdietzel/frwo-tuning/4icev4et
+    tuned_against: 21d8078116a663b7
   Superhuman Fairness Neural Network:
     values:
-      SH_NN_ITERS: 48
-      SH_NN_LR_THETA: 2.1876070485509113e-06
-      SH_NN_LAMDA: 5.736492739307432e-05
-      SH_NN_HIDDEN_NODES: 1024
-      SH_NN_BASE_FIT_EPOCHS: 2701
-      SH_NN_LR_BOOST_FACTOR: 1.0823938769216126
-      SH_NN_LR_DECAY_GAMMA_FRAC: 0.6139845181716392
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_NN_ITERS: 20
+      SH_NN_LR_THETA: 0.0006586883151969617
+      SH_NN_LAMDA: 0.0001554245510875917
+      SH_NN_HIDDEN_NODES: 64
+      SH_NN_BASE_FIT_EPOCHS: 30519
+      SH_NN_LR_BOOST_FACTOR: 1.151398989706085
+      SH_NN_LR_DECAY_GAMMA_FRAC: 0.9861626926017407
+    objective: 3.7394748056154934
+    sweep: charlescdietzel/frwo-tuning/h65jjcfo
+    tuned_against: 21d8078116a663b7
   Superhuman Fairness Neural Network Fixed:
     values:
-      SH_NN_FIXED_ITERS: 83
-      SH_NN_FIXED_LR_THETA: 1.5302922396257397e-05
-      SH_NN_FIXED_LAMDA: 0.0008374400697553982
-      SH_NN_FIXED_HIDDEN_NODES: 512
-      SH_NN_FIXED_BASE_FIT_EPOCHS: 14224
-      SH_NN_FIXED_LR_BOOST_FACTOR: 9.986625544606637
-      SH_NN_FIXED_LR_DECAY_GAMMA_FRAC: 0.5393913254653271
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_NN_FIXED_ITERS: 75
+      SH_NN_FIXED_LR_THETA: 1.0834720294713378e-06
+      SH_NN_FIXED_LAMDA: 0.007764209913827017
+      SH_NN_FIXED_HIDDEN_NODES: 1024
+      SH_NN_FIXED_BASE_FIT_EPOCHS: 15907
+      SH_NN_FIXED_LR_BOOST_FACTOR: 23.586548357196076
+      SH_NN_FIXED_LR_DECAY_GAMMA_FRAC: 0.5966813254210073
+    objective: 0.28939418237411596
+    sweep: charlescdietzel/frwo-tuning/jkigjjos
+    tuned_against: 21d8078116a663b7
 ACSIncome__MS:
   Fair LogLoss DP:
     values:
       FAIR_LOGLOSS_DP_C: 0.4241165982704676
       FAIR_LOGLOSS_DP_RANDOM_INIT: false
-    objective: null
-    sweep: null
-    tuned_against: null
+    objective: 2.6290598031353944
+    sweep: charlescdietzel/frwo-tuning/xj4gzzyo
+    tuned_against: 48f9a04b7d549605
   Fair LogLoss EqOdds:
     values:
       FAIR_LOGLOSS_EQODDS_C: 2.2915795994282955
       FAIR_LOGLOSS_EQODDS_RANDOM_INIT: false
-    objective: null
-    sweep: null
-    tuned_against: null
+    objective: 2.6290598031353944
+    sweep: charlescdietzel/frwo-tuning/db98q66x
+    tuned_against: 48f9a04b7d549605
   Fairness Reward Weight Optimization:
     values:
-      WEIGHT_ADJUST_LIST: [[opt_debias, optuna, TPE, 1000]]
-      OPT_DEBIAS_LAMDA: 0.0002512221280489647
-    objective: null
-    sweep: null
-    tuned_against: null
+      WEIGHT_ADJUST_LIST: [[opt_debias, scipy, Differential Evolution, 1000]]
+      FRWO_MIN_CATEGORY_FREQ: 1
+      OPT_DEBIAS_LAMDA: 1.2021571372084004e-05
+    objective: 0.8264367781763902
+    sweep: charlescdietzel/frwo-tuning/f1892vja
+    tuned_against: 48f9a04b7d549605
   Superhuman Fairness:
     values:
       SH_ITERS: 31
-      SH_LR_THETA: 0.004460760206912319
-      SH_LAMDA: 1.1932194057629597e-07
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_LR_THETA: 0.039373556252816744
+      SH_LAMDA: 1.60384638359903e-05
+    objective: 2.6290598031353944
+    sweep: charlescdietzel/frwo-tuning/ailmf95d
+    tuned_against: 48f9a04b7d549605
   Superhuman Fairness Fixed:
     values:
-      SH_FIXED_ITERS: 37
-      SH_FIXED_LR_THETA: 0.26329675295093935
-      SH_FIXED_LAMDA: 0.36544463096475305
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_FIXED_ITERS: 28
+      SH_FIXED_LR_THETA: 0.09029483042622155
+      SH_FIXED_LAMDA: 0.00020938929111184504
+    objective: 0.8364301252088066
+    sweep: charlescdietzel/frwo-tuning/r1ipdq2y
+    tuned_against: 48f9a04b7d549605
   Superhuman Fairness Neural Network:
     values:
-      SH_NN_ITERS: 35
-      SH_NN_LR_THETA: 1.3113341201887114e-05
-      SH_NN_LAMDA: 0.05814494675997437
-      SH_NN_HIDDEN_NODES: 256
-      SH_NN_BASE_FIT_EPOCHS: 35425
-      SH_NN_LR_BOOST_FACTOR: 1.0749512428247452
-      SH_NN_LR_DECAY_GAMMA_FRAC: 0.8943827387066229
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_NN_ITERS: 48
+      SH_NN_LR_THETA: 0.0005819134200367277
+      SH_NN_LAMDA: 0.06920938011666261
+      SH_NN_HIDDEN_NODES: 512
+      SH_NN_BASE_FIT_EPOCHS: 26623
+      SH_NN_LR_BOOST_FACTOR: 6.053166916972324
+      SH_NN_LR_DECAY_GAMMA_FRAC: 0.613786588381497
+    objective: 2.6290598031353944
+    sweep: charlescdietzel/frwo-tuning/m2kc1x6u
+    tuned_against: 48f9a04b7d549605
   Superhuman Fairness Neural Network Fixed:
     values:
-      SH_NN_FIXED_ITERS: 38
-      SH_NN_FIXED_LR_THETA: 0.009525743449481856
-      SH_NN_FIXED_LAMDA: 1.9997540332202594e-05
-      SH_NN_FIXED_HIDDEN_NODES: 128
-      SH_NN_FIXED_BASE_FIT_EPOCHS: 5229
-      SH_NN_FIXED_LR_BOOST_FACTOR: 22.778917293895923
-      SH_NN_FIXED_LR_DECAY_GAMMA_FRAC: 0.9932091415079372
-    objective: null
-    sweep: null
-    tuned_against: null
+      SH_NN_FIXED_ITERS: 36
+      SH_NN_FIXED_LR_THETA: 4.297193654163562e-05
+      SH_NN_FIXED_LAMDA: 5.998412230013521e-05
+      SH_NN_FIXED_HIDDEN_NODES: 256
+      SH_NN_FIXED_BASE_FIT_EPOCHS: 656
+      SH_NN_FIXED_LR_BOOST_FACTOR: 17.446481917341682
+      SH_NN_FIXED_LR_DECAY_GAMMA_FRAC: 0.9305100735289344
+    objective: 2.6290598031353944
+    sweep: charlescdietzel/frwo-tuning/8eyk1p92
+    tuned_against: 48f9a04b7d549605
